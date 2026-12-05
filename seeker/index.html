@@ -11,21 +11,21 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: an interactive art piece, hushed
-   IDEA a cheap scanned flipbook on a desk, read six times, that lets go of a little more each time
+   IDEA a heavy flipbook on a desk, read six times; each time the one it is about gets harder to find
    PICTURE the book itself, centred in a desk-lit stage that fills the screen
    COLOUR warm desk, scanned cream paper, oxblood cover; later black dust and night pages
    TYPE EB Garamond for the book + system sans for the thin chrome
    LAYOUT one-screen app: stage fills the screen; story map drawer slides in */
-:root{color-scheme:dark;--ui:#d8d0c3;--uimut:#8e867a;--line:#3a332c;--grain:linear-gradient(transparent,transparent);--dust:linear-gradient(transparent,transparent);--spark:linear-gradient(transparent,transparent)}
+:root{color-scheme:dark;--ui:#d8d0c3;--uimut:#8e867a;--line:#3a332c;--grain:linear-gradient(transparent,transparent);--dust:linear-gradient(transparent,transparent)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#100d0b;color:var(--ui);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 button{font:inherit;font-size:13px;color:var(--ui);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
 button:hover{border-color:#6a5f52}
-.stage{position:fixed;inset:0;overflow:hidden;perspective:2200px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000;--off:16px;--dmax:.94;--rim:1}
-.stage.r5{--dmax:.96;--rim:0}
 @property --dmax{syntax:'<number>';inherits:true;initial-value:.94}
-.stage.m-after{--off:0px}
+.stage{position:fixed;inset:0;overflow:hidden;perspective:2200px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000;--off:16px;--dmax:.94;--tp:.24}
+.stage.r1{--tp:.34}.stage.r2{--tp:.46}.stage.r3{--tp:.6}.stage.r4{--tp:.76}.stage.r5{--dmax:.96;--tp:1}
+.stage.m-after{--off:0px;--tp:1}
 .stage.m-void,.stage.m-after{cursor:grab}
 .zoom{position:absolute;inset:0;perspective:2200px}
 .desk{position:absolute;inset:0;background:radial-gradient(110% 85% at 50% 42%,#4a3d31,#1c1713 70%,#110e0c);transition:opacity 2.5s}
@@ -38,11 +38,17 @@ button:hover{border-color:#6a5f52}
 .bgleaf{position:absolute;top:-15%;height:130%;left:50%;width:60%;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
 .bgleaf .bf{position:absolute;inset:0;background:var(--dust),#080808;background-size:256px,auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 2px 0 0 rgba(255,255,255,.06),inset 0 0 120px rgba(0,0,0,.8)}
 .bgleaf .bb{transform:rotateY(180deg)}
-.wrap{position:absolute;left:50%;top:50%;width:calc(var(--pw)*2);height:var(--ph);margin-left:calc(var(--pw)*-1);margin-top:calc(var(--ph)*-.5 - var(--off));transform-style:preserve-3d}
+/* the closed book is a block about 7% of a page width thick; it turns over about its own middle */
+.wrap{position:absolute;left:50%;top:50%;width:calc(var(--pw)*2);height:var(--ph);margin-left:calc(var(--pw)*-1);margin-top:calc(var(--ph)*-.5 - var(--off));transform-style:preserve-3d;transform-origin:50% 50% calc(var(--pw)*-.035)}
 .book,.backside{position:absolute;inset:0;transform-style:preserve-3d}
-.backside{transform:rotateY(180deg)}
+.backside{transform:translateZ(calc(var(--pw)*-.07)) rotateY(180deg)}
+.edge{position:absolute;top:0;height:100%;width:calc(var(--pw)*.07);transform-origin:0 50%;transform:rotateY(90deg);display:none}
+.wrap.over .edge{display:block}
+.edge.fore{background:repeating-linear-gradient(90deg,#ece2c8 0 1.5px,#c6b794 1.5px 2.6px)}
+.edge.spine{background:linear-gradient(90deg,#3a110e,#5d1f1a 45%,#3a110e)}
 .under{position:absolute;inset:2% 0 0;box-shadow:0 26px 50px rgba(0,0,0,.6);transform:translateZ(-6px)}
 .m-after .under{display:none}
+.m-after .desk{transition:none}
 .m-after .paper{padding:max(16%,calc(var(--ph)*.11)) 12% 14%}
 .book.c .under{left:50%}.book.bc .under{right:50%}
 .half{position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d;transform:translateZ(-3px)}
@@ -73,14 +79,11 @@ button:hover{border-color:#6a5f52}
 .tau{margin-top:2.4em;font-size:.82em;letter-spacing:.1em}
 .paper.title .txt{transform:none}
 .tpub{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:.5em;letter-spacing:.2em;color:#806f58}
-.gap{color:transparent;border-radius:45% 55% 50% 40%;background:radial-gradient(60% 75% at 28% 55%,rgba(105,84,58,.17),transparent 72%),radial-gradient(50% 60% at 74% 42%,rgba(105,84,58,.12),transparent 75%),linear-gradient(90deg,transparent,rgba(255,251,238,.3) 25%,rgba(255,251,238,.2) 70%,transparent);-webkit-user-select:none;user-select:none}
-.cover .gap{background:radial-gradient(60% 75% at 30% 55%,rgba(231,204,138,.13),transparent 72%),radial-gradient(50% 60% at 72% 45%,rgba(0,0,0,.12),transparent 75%)}
-.pool{position:relative;margin:1.1em auto 0;width:92%;aspect-ratio:1.55;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#4d5f66,#131c21 72%);overflow:hidden;box-shadow:inset 0 5px 16px rgba(0,0,0,.65),0 0 0 1px rgba(200,214,236,calc(var(--dark,0)*var(--rim)*.4)),0 0 18px 2px rgba(150,175,225,calc(var(--dark,0)*var(--rim)*.22))}
-.pc{position:absolute;inset:0;opacity:0;transition:opacity 2s}
-.pc.on{opacity:1}
-.pc svg{position:absolute;inset:0;width:100%;height:100%}
-.pc .dust{position:absolute;inset:0;background:var(--spark),radial-gradient(ellipse at 50% 40%,#0f1318,#020203 75%);background-size:96px,auto;animation:drift 40s linear infinite}
-.pc .black{position:absolute;inset:-2px;background:#0d111d}
+/* round 3: a faint upside-down reflection of the whole screen in the lower half of p8 */
+.refl{position:absolute;left:4%;right:4%;top:50%;bottom:8%;overflow:hidden;opacity:0;transition:opacity 2.5s;filter:blur(.5px) saturate(.6);-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 45%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 45%,#000 25%,transparent 100%)}
+.refl.on{opacity:.3}
+.nest .refl{opacity:.75;transition:none}
+.rin{position:absolute;inset:0;transform:scaleY(-1)}
 .nest{position:absolute;left:50%;top:50%;transform-origin:50% 50%;--dmax:.84}
 .nest .desk{inset:-60%}
 .nbook{position:absolute;left:50%;top:50%;box-shadow:0 26px 50px rgba(0,0,0,.6)}
@@ -88,8 +91,9 @@ button:hover{border-color:#6a5f52}
 .cover{position:absolute;inset:0;border-radius:0 3px 3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;text-align:center;padding:12%;font-family:"EB Garamond",Georgia,serif;font-size:calc(var(--pw)*.07);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .cover.seek{background:#5d1f1a;box-shadow:inset 0 0 0 6px #4a1713,inset 0 0 0 8px #b3904f,inset 0 0 0 10px #4a1713;color:#e7cc8a}
 .cover.bk{border-radius:3px 0 0 3px}
-.book.c .half.r .cover,.backside .half.r .cover{box-shadow:inset 0 0 0 6px #4a1713,inset 0 0 0 8px #b3904f,inset 0 0 0 10px #4a1713,2px 3px 0 #e4d8b9,4px 5px 0 #cbbc98,6px 7px 0 #3d1310}
-.book.bc .half.l .cover,.backside .half.l .cover{box-shadow:inset 0 0 0 6px #4a1713,inset 0 0 0 8px #b3904f,inset 0 0 0 10px #4a1713,-2px 3px 0 #e4d8b9,-4px 5px 0 #cbbc98,-6px 7px 0 #3d1310}
+/* 1em on a cover is 7% of a page width: the page block shows under the cover as fine lines, the spine side is darker */
+.book.c .half.r .cover,.backside .half.r .cover{box-shadow:inset 0 0 0 6px #4a1713,inset 0 0 0 8px #b3904f,inset 0 0 0 10px #4a1713,inset .5em 0 .45em -.3em rgba(0,0,0,.5),.06em .09em 0 #ebe1c7,.12em .18em 0 #cbbd9b,.18em .27em 0 #e7dcc0,.24em .36em 0 #c6b794,.3em .45em 0 #e3d7b9,.36em .54em 0 #c1b28e,.42em .63em 0 #ddd0b1,.5em .72em 0 #3d1310,.5em .74em .8em rgba(0,0,0,.35)}
+.book.bc .half.l .cover,.backside .half.l .cover{box-shadow:inset 0 0 0 6px #4a1713,inset 0 0 0 8px #b3904f,inset 0 0 0 10px #4a1713,inset -.5em 0 .45em -.3em rgba(0,0,0,.5),-.06em .09em 0 #ebe1c7,-.12em .18em 0 #cbbd9b,-.18em .27em 0 #e7dcc0,-.24em .36em 0 #c6b794,-.3em .45em 0 #e3d7b9,-.36em .54em 0 #c1b28e,-.42em .63em 0 #ddd0b1,-.5em .72em 0 #3d1310,-.5em .74em .8em rgba(0,0,0,.35)}
 .ct{font-size:1.9em;font-weight:600;letter-spacing:.07em;line-height:1}
 .cs{font-style:italic}
 .ca{font-size:.72em;letter-spacing:.2em;margin-top:1.4em}
@@ -97,6 +101,13 @@ button:hover{border-color:#6a5f52}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
 .leaf .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 45%);pointer-events:none}
+/* leaves fanning out of the falling book catch a little light, so each reads as its own sheet */
+.leaf.fan .face::after{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(140,160,205,.16) 60%,rgba(170,190,230,.24));box-shadow:inset 0 0 0 1px rgba(175,190,220,.3)}
+/* thumbprint: a soft dent where the book is held */
+.thumb{position:absolute;left:0;top:0;width:calc(var(--pw)*.15);height:calc(var(--pw)*.2);margin:calc(var(--pw)*-.1) 0 0 calc(var(--pw)*-.075);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s;z-index:4;transform:rotate(-18deg);
+ background:radial-gradient(ellipse 50% 45% at 40% 34%,rgba(255,250,236,.4),transparent 72%),repeating-radial-gradient(ellipse 90% 125% at 46% 66%,transparent 0 calc(var(--pw)*.006),rgba(60,42,24,.13) calc(var(--pw)*.0072) calc(var(--pw)*.0085)),radial-gradient(ellipse 58% 55% at 57% 64%,rgba(45,30,16,.42),transparent 78%);
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 100%)}
+.thumb.on{opacity:var(--tp);transition:opacity .3s}
 .bar{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:linear-gradient(#f6f6f6,#cdcdcd);color:#333;font:12px Arial,sans-serif;padding:5px 10px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;z-index:5;pointer-events:none}
 .bar:empty{display:none}
 .bar b{font-weight:normal;border:1px solid #9a9a9a;background:#fff;padding:1px 6px}
@@ -132,17 +143,17 @@ button:hover{border-color:#6a5f52}
 #intro kbd{font:inherit;font-size:.85em;border:1px solid #6d655a;border-bottom-width:2px;border-radius:4px;padding:0 .35em;color:#e7dccb}
 #intro .go{margin-top:2em;color:#e7dccb;letter-spacing:.12em;font-size:.8em;animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.alive,.pc .dust{animation:none}}
+@media(prefers-reduced-motion:reduce){.alive{animation:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rip" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".015 .08" numOctaves="1" seed="4"><animate attributeName="baseFrequency" dur="11s" values=".015 .08;.018 .1;.015 .08" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3.5"/><feGaussianBlur stdDeviation=".35"/></filter></svg>
 <main class="stage r0 m-book" id="stage">
   <div class="zoom" id="zoom">
     <div class="desk"></div>
     <div class="alive"></div>
-    <div class="wrap" id="wrap"><div class="book" id="book"></div><div class="backside" id="back"></div></div>
+    <div class="wrap" id="wrap"><div class="book" id="book"></div><div class="backside" id="back"></div><div class="edge fore" id="efore"></div><div class="edge spine" id="espine"></div></div>
   </div>
+  <div class="thumb" id="thumb"></div>
   <div class="full" id="full"></div>
   <div class="dogear" id="dog"></div>
   <div class="bar" id="bar"></div>
@@ -162,16 +173,16 @@ button:hover{border-color:#6a5f52}
   <label>Sundown speed (multiplies the wait at the cave): <span id="wnv"></span><input type="range" id="wn" min="0.1" max="2" step="0.1"></label>
   <h3>Rules</h3>
   <ul>
-    <li>Holding is Space, or a finger or mouse button resting still on the stage. Dragging a page counts as holding that page.</li>
+    <li>Holding is Space, or a finger or mouse button resting still on the stage. Dragging a page counts as holding that page. The held page shows a thumbprint, a little deeper each round.</li>
     <li>A turned page springs back to your last grip, unless you regrip while still holding it or inside the spring-back delay.</li>
     <li>Let go of everything and the book shuts to the nearer cover: front from the cave or earlier, back after it. Grab again during the slow take-off to catch it.</li>
-    <li>Turning the last leaf closes the book on its back cover, turning back past the title page closes it on the front.</li>
-    <li>Closed and not held, the book can be dragged over onto its other side.</li>
-    <li>Sundown: at the cave spread, while you hold, the light goes. When it is dark the pool shows something. Go on before dark and the answer is “Pebbles”; turn back one spread and wait.</li>
-    <li>Seeing the verdict spread, then closing the book or paging back, starts the next round. Pages up to the cave change at once; the answer pages only once you have been back at the cave (or on the front cover).</li>
-    <li>Round 3: paging back from the cave zooms into the book in the pool and lands at the cave again. Close it and turn it over to get out.</li>
-    <li>Round 5: let go at the verdict and the book falls into the void. Later a corner of the dark lifts; fold it over.</li>
-    <li>After: the same book, full screen. Nothing needs holding and it cannot be closed.</li>
+    <li>Turning the last leaf closes the book on its back cover, turning back past the title page closes it on the front. Closed and not held, the book can be dragged over onto its other side.</li>
+    <li>Sundown: at the cave spread, while you hold, both pages slowly go dark. The next spread says what was seen. Go on before dark and the answer is “Pebbles”; turn back one spread and wait.</li>
+    <li>A round is seen when you waited for dark at the cave this round and then reached the last spreads. After that, getting back to the beginning (spread 0 or 1, or the front cover) starts the next round; every page changes then, never the ones you are looking at.</li>
+    <li>Round 3: at dark the water holds a faint reflection of the screen. Paging back from the cave falls one level deeper into it. The master only answers once you have gone three deep.</li>
+    <li>Round 3 to 4: the beginning is not enough. Close the book, push it off the desk to the right, wait in the empty dark, then drag to the left to bring it back.</li>
+    <li>Round 5 does not advance; going back loops it. Let go at the end and the book falls open into the void. Later a corner of the dark lifts; fold it over.</li>
+    <li>After: the same book, full screen, nothing needs holding. Holding very slowly shrinks it back toward the desk; letting go lets it grow back. If it reaches the desk while held, or you leave full screen, it is the heavy book again.</li>
   </ul>
 </aside>
 
@@ -180,121 +191,119 @@ button:hover{border-color:#6a5f52}
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const touchy=matchMedia('(pointer:coarse)').matches;
-const stage=$('#stage'),zoom=$('#zoom'),wrap=$('#wrap'),bookEl=$('#book'),backEl=$('#back'),barEl=$('#bar'),full=$('#full'),dog=$('#dog'),dip=$('#dip'),dr=$('#dr');
+const deskEl=document.querySelector('.desk'),stage=$('#stage'),zoom=$('#zoom'),wrap=$('#wrap'),bookEl=$('#book'),backEl=$('#back'),barEl=$('#bar'),full=$('#full'),dog=$('#dog'),dip=$('#dip'),dr=$('#dr'),thumb=$('#thumb');
 
 function tex(n,alpha,density,max){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*max;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()<density?alpha:0}
  x.putImageData(im,0,0);return `url(${c.toDataURL()})`}
 document.documentElement.style.setProperty('--grain',tex(160,16,.45,200));
 document.documentElement.style.setProperty('--dust',tex(256,70,.01,255));
-document.documentElement.style.setProperty('--spark',tex(128,170,.008,255));
 
 /* ---------- the story ---------- */
-const N=16,NAME='Jimmy',SUN=[4,5,7,8,10,14];
-const S={mode:'book',round:0,ans:0,coverR:0,seen:false,darkT:0,dark:false,darkShown:false,impatient:false,regress:0,hurry:false,hurryP:false,dogUp:false};
-const G={w:0,h:0,pw:0};
+const N=16,SUN=[5,7,9,10,12,14];
+const S={fruitions:0,fruitDone:false,shrink:0,mode:'book',round:0,coverR:0,seen:false,sawPool:false,darkT:0,dark:false,darkShown:false,impatient:false,depth:0,hurry:false,hurryP:false,dogUp:false,lock:null,away:false,awayT:0};
+const G={w:0,h:0,pw:0,ph:0};
 const M6='“There is a cave below the falls,” said the master. “Go down and wait until sundown. Then look into the pool, and come back and tell me what you are.”';
-const POOLT='The water was very still.',WELL='“Well?” said the master.|“Pebbles.”|“Wait until sundown.”',WAIT='“Wait until sundown.”';
-const T0={1:'There was once a man named {N} who felt that something was missing.|He didn’t know what it was, only that it wasn’t here.',
- 2:'So {N} left home to look for it. Every town he reached felt like the right place for a day or two. Then it didn’t.',
- 3:'He trained. He sat in the cold before dawn and counted his breaths, and later learned to stop counting.',
- 4:'{N} got very good at sitting. Something was still missing.',
- 5:'In the mountains he found a master, who listened to the whole story without interrupting once, and then poured the tea.',
- 6:M6,7:'{N} went down. He sat beside the pool and waited for the sun to go.',8:POOLT,
- 9:'He climbed back up in the dark.|“I am {N},” he said. “The baker’s son. That was my face in the water.”',
- 10:'The master laughed.|“That is a name and a face. I asked what you are.”',
- 11:'“You are holding on to your name,” said the master. “While you study with me I won’t be able to remember it, and you are not to say it. You are the student.”',
- 12:'“Now. Do you still exist?”',
- 13:'The student opened his mouth to answer and found that he did.',
- 14:'“Then let go of the name,” said the master, “and go back to the cave.”',
- 15:'The way back to the cave was the way he had come.'};
-const T=[T0,
- {1:T0[1].replace('{N}','{G}'),2:T0[2].replace('{N}','{G}'),3:T0[3],4:T0[4].replace('{N}','{G}'),5:T0[5],6:M6,7:T0[7].replace('{N}','{G}'),8:POOLT,
-  9:'He climbed back up in the dark.|“I am the one who left home,” said the student. “Who sat nine winters in the cold. Who walked all this way to find what was missing. I am everything that happened on the way here.”',
-  10:'“A good story,” said the master, and poured the tea. “Whose is it?”',
-  11:'“You are holding on to your story. Anyone who hears it has left that house and climbed this mountain.”',
-  12:'“What were you before the first page?”',
-  13:'The student looked for the one the story had happened to. He found more story.',
-  14:'“Then let go of the story,” said the master, “and go back to the cave.”',
-  15:T0[15]},
- {1:'You felt that something was missing.|You didn’t know what it was, only that it wasn’t here.',
-  2:'So you left home to look for it. Every town felt like the right place for a day or two. Then it didn’t.',
-  3:'You trained. You sat in the cold before dawn and counted your breaths, and later learned to stop counting.',
-  4:'You got very good at sitting. Something was still missing.',
-  5:'In the mountains you found a master, who listened to the whole story without interrupting once, and then poured the tea.',
-  6:M6,7:'You went down. You sat beside the pool and waited for the sun to go.',8:POOLT,
-  9:'You climbed back up in the dark.|“I am the one who sees,” you said. “The face is seen. The name was heard. The story is remembered. I am the one they all appear to.”',
-  10:'The master put down his cup.|“Closer,” he said.',
-  11:'“Now you are holding on to the one who sees.”',
-  12:'“Go and look at him. Look for the one who is looking.”',
-  13:'You started to say that you were already looking, and stopped.',
-  14:'“Let go of the one who sees,” said the master, “and go back to the cave.”',
-  15:'The way back to the cave was the way you had come.'},
- {1:'I felt that something was missing.|I didn’t know what it was, only that it wasn’t here.',
-  2:'So I left home to look for it. Every town felt like the right place for a day or two. Then it didn’t.',
-  3:'I trained. I sat in the cold before dawn and counted my breaths, and later learned to stop counting.',
-  4:'I got very good at sitting. Something was still missing.',
-  5:'In the mountains I found a master, who listened to the whole story without interrupting once, and then poured the tea.',
-  6:M6,8:POOLT,
-  9:'I climbed back up in the dark.|“I looked for the one who sees,” I said. “Every time I found him, I was the one finding him. There is seeing. I can’t find anyone doing it.”',
-  10:'The master laughed until the tea spilled.',
-  11:'“It has no edge,” I said. “The pool, the cave, the mountain, you, the tea. I’m not looking at it. I am all of it. I am everything.”',
-  12:'“That is a great deal to carry up a mountain,” said the master.',
-  13:'“You are holding on to everything.”',
-  14:'“Let go of everything, and go back to the cave.”',
-  15:'The way back to the cave was the way I had come.'},
- {1:'Something was missing.',3:'Thank you for reading me.',4:'A book is only alive while someone is reading it.',5:'The master poured the tea.',6:WAIT,7:'I went down.',8:POOLT,
-  9:'I climbed back up in the dark.|“There was no face in the water,” I said. “No one looking. No pool. I am nothing.”',
-  10:'“Then who climbed the mountain to tell me?” said the master.',
-  11:'“You are holding on to nothing.”',
-  12:'“It is the last thing anyone lets go of.”',
-  13:'I asked how to let go of nothing.',
-  14:'“Let go of letting go,” said the master, “and go back to the cave.”',
-  15:'The way back to the cave was the way.'},
- {1:'Nothing was missing.',5:'The master poured the tea.',7:'Sundown.',
-  9:'No one climbed back up.',
-  10:'The master waited a while. Then he drank the tea himself.',
-  11:'Down in the cave a breath went out, and the name went with it. It had been gone a long time.',
-  12:'Another breath, and the story. Another, and the one who sees.',
-  13:'Everything. Nothing.',
-  14:'The only thing left was the holding.',
-  15:'It opened, like a hand.'}];
-const HURRY=['He read the old books quickly, skimming for the part where it happens.',,'You read quickly, skimming for the part where it happens.','I read quickly, skimming for the part where it happens.'];
-const IMP=[['{N} looked into the pool while it was still light and saw the bottom. Pebbles.',WELL],['He looked into the pool while it was still light and saw the bottom. Pebbles.',WELL],
- ['You looked into the pool while it was still light and saw the bottom. Pebbles.',WELL],['I looked into the pool while it was still light and saw the bottom. Pebbles.',WELL],
- ['I looked into the pool while it was still light. Pebbles.',WAIT],['It was still light. Pebbles.',WAIT]];
-const LOOK=' for the one who was looking';
-function text(i){const r=i<=8?S.round:S.ans;
+const STILL='The water was very still.',REF14='“Go back to where it started,” said the master, “and see.”',REF15='He went back to the beginning.';
+const T=[
+ {1:'Ren had always felt that something was missing. He didn’t know what it was, only that it wasn’t here.',
+  2:'One evening he read a book that said the answer could be found. First, it said, count your breaths until you can reach a hundred without losing your place.',
+  3:'Then find a master. Then look within.',
+  4:'So Ren sat in the cold before dawn and counted. For a long time he never got past eleven. Then one morning he reached a hundred.',
+  5:'In the mountains he found a master, who listened to the whole story and then poured the tea.|“Please,” said Ren. “I want to know who I really am.”',
+  6:M6,7:'Ren went down. He sat beside the pool and waited for the light to go.',8:STILL,
+  9:'When it was dark he looked, and saw a face looking up at him. It was his.',
+  10:'He climbed back up the mountain in the dark.',
+  11:'“I saw myself,” he said. “I am Ren. I want to be your disciple.”',
+  12:'“Here there is no Ren,” said the master. “Here you are just the student.”',
+  13:'“You are holding on to a name. Who were you before you were a student?”',14:REF14,15:REF15},
+ {1:'Before he was a student, he was a boy who asked too many questions. Before that, a baby crying in the night, and someone came.',
+  2:'The questions led him, one evening, to a book that said: count your breaths until you can reach a hundred without losing your place.',
+  3:'Then find a master. Then look within.',
+  4:'So the student sat in the cold before dawn and counted, until one morning he reached a hundred.',
+  5:'In the mountains the master was pouring tea.|“Before I was a student,” said the student, “I was a boy with questions, and before that, a baby who cried.”',
+  6:'“Go down again,” said the master. “Wait until sundown, and look.”',
+  7:'The student went down and waited for the light to go.',8:STILL,
+  9:'In the water there was a face. It didn’t look like a student, or a Ren. It looked like it had done a great deal.',
+  10:'He climbed back up the mountain in the dark.',
+  11:'“I am the one who did all of it,” he said. “The crying, the questions, the studying, the climb.”',
+  12:'“A busy man,” said the master. “You are holding on to what you have done. Who were you before you did anything?”',
+  13:'He looked for someone underneath the doing, and found only more doing.',14:REF14,15:REF15},
+ {1:'Before he did anything, there was a story. It began: There was once a boy who felt that something was missing.',
+  2:'In the story, the boy grew up and read a book. It was called The Seeker.',
+  3:'It said: count your breaths until you can reach a hundred. Then find a master. Then look within.',
+  4:'In the story he cleared his mind. Every page of it was turned by someone he would never meet.',
+  5:'In the story, a master poured tea.|“Before I did anything,” said the student, “there was a story about me.”',
+  6:'“Then go down,” said the master, “and see who is in it.”',
+  7:'The story went down to the cave and waited for the light to go.',8:STILL,
+  9:'In the water he saw the whole story at once: the library, the climb, the master, and a student looking into the water, reading about himself.',
+  10:'He climbed back up, carrying all of it.',
+  11:'“I am the story,” he said. “The boy, the master, the cave, the book. Everything that led up to this point.”',
+  12:'“Then someone is reading you,” said the master. “You are holding on to the story. Who is reading it?”',
+  13:'The student looked up from the page.',
+  14:'“Go back and find the one who is reading,” said the master.',15:REF15},
+ {1:'Someone was reading. He went to look for them.',
+  2:'A book. The Seeker. Someone turning the pages.',
+  3:'Count to a hundred. Find a master. Look within.',
+  4:'He looked within. Someone was looking.',
+  5:'The master poured tea.|“I’m looking for the one who is reading,” said the student.',
+  6:'“Look in the water,” said the master.',8:STILL},
+ {1:'From the emptiness a boy emerged, and a library, and a thin book on a shelf.',
+  2:'Questions arose. Someone seemed to be asking them.',
+  3:'Years passed. Breaths were counted, and later were not.',
+  4:'A clear mind came and went.',
+  5:'A mountain arose, and a master, and tea being poured.',
+  6:'“Wait until sundown,” was said.',
+  7:'A cave arose, and a pool, and the light began to go.',8:STILL,
+  9:'The pool was looked into. It looked back. Neither was anyone.',
+  10:'A climb happened, in the dark.',
+  11:'“Everything comes out of nothing,” came the words. “None of it is mine. All of it is here.”',
+  12:'The master bowed. “Thank you for making me up,” he said.',
+  13:'Thank you for reading me. A book is only alive while someone is reading it.',
+  14:'“You are holding on to nothing,” said the master. “Go back and see.”',
+  15:'The beginning was returned to.'},
+ {1:'Nothing was missing.',5:'The master poured the tea.',6:'“Wait until sundown.”',7:'Sundown.',
+  9:'Nothing was seen.',
+  10:'No one climbed back up.',
+  11:'The master came down instead, and sat beside the pool.',
+  12:'“You were holding on to a name,” he said. “Then to what you had done. Then the story. Then the looking. Then nothing.”',
+  13:'“You are holding on.”'}];
+const R3A={9:'He didn’t see anyone. Only the book, open at the water.',10:'He climbed back up.',11:'“I didn’t see anyone,” he said.',12:'“Look harder,” said the master.'};
+const R3B={9:'He still hadn’t seen anyone.',10:'He climbed back up.',11:'“There’s no one,” he said. “I looked and looked. There is only looking.”',12:'The master waited.',
+ 13:'“There is nothing,” said the student. “No one to find. Just this, wide open.”',14:'“You are holding on to the looking,” said the master. “Go back to before the beginning.”',15:'He went back to the beginning, and further.'};
+const PEB='He looked into the water while it was still light, and saw the bottom. Pebbles.',WELL='“Well?” said the master.|“Pebbles.”|“Wait until sundown.”';
+const IMP=[[PEB,WELL],[PEB,WELL],[PEB,WELL],[PEB,WELL],['The water was looked into while it was still light. Pebbles.','“Wait until sundown.”'],['Pebbles.','“Wait.”']];
+const HURRY='He skipped ahead to see what came after the master.',LOOK=' for the one who was looking';
+function text(i,r){
  if(i>=9&&S.impatient)return IMP[r][i-9]||'';
- if(r===3&&i===7)return 'I went down. I sat beside the pool and waited for the sun to go.|Then I looked for the one who was looking'+LOOK.repeat(Math.min(S.regress,6))+(S.regress>6?' …':'')+'.';
- let t=T[r][i]||'';if(i===4&&S.hurry&&HURRY[r])t+=' '+HURRY[r];return t}
-const gap=w=>`<span class="gap" aria-hidden="true">${w}</span>`;
-const P=t=>t?t.replace(/\{N\}/g,NAME).replace(/\{G\}/g,gap(NAME)).split('|').map(x=>`<p>${x}</p>`).join(''):'';
-const paper=(side,body,num,head,cls,i)=>`<div class="paper ${side} ${cls||''}">${head?`<div class="rh">${head}</div>`:''}<div class="txt" style="--skew:${((((i||0)*37)%9)-4)*.09}deg">${body}</div>${num!==''&&num!=null?`<div class="num">${num}</div>`:''}</div>`;
+ if(r===3&&i===7)return 'He went down, waited for the light to go, and looked for the one who was looking'+LOOK.repeat(Math.min(S.depth,5))+(S.depth>5?' …':'')+'.';
+ if(r===3&&i>=9)return (S.depth>=3?R3B:R3A)[i]||'';
+ let t=T[r][i]||'';if(r===0&&i===4&&S.hurry)t+=' '+HURRY;return t}
+const P=t=>t?t.split('|').map(x=>`<p>${x}</p>`).join(''):'';
+const paper=(side,body,num,head,cls,i,extra='')=>`<div class="paper ${side} ${cls||''}">${head?`<div class="rh">${head}</div>`:''}<div class="txt" style="--skew:${((((i||0)*37)%9)-4)*.09}deg">${body}</div>${extra}${num!==''&&num!=null?`<div class="num">${num}</div>`:''}</div>`;
 const endp=(side,x)=>`<div class="paper ${side} endp ${x||''}"></div>`;
-const auth=r=>r?gap('A. N. AUTHOR'):'A. N. AUTHOR';
-const FACE=`<svg viewBox="0 0 100 64" preserveAspectRatio="xMidYMid slice"><g filter="url(#rip)"><g fill="#d3dfe0"><ellipse cx="50" cy="26" rx="10.5" ry="13.5" opacity=".34"/><rect x="45.5" y="36" width="9" height="10" opacity=".22"/><path d="M21 66c2-13 14-20 29-20s27 7 29 20z" opacity=".22"/></g><g fill="#18242a" opacity=".4"><ellipse cx="46" cy="24.5" rx="1.9" ry="1"/><ellipse cx="54" cy="24.5" rx="1.9" ry="1"/><path d="M48.6 26.5l-.6 4h2.2" fill="none" stroke="#18242a" stroke-width=".6"/><path d="M46.8 33.2q3.2 1.2 6.4 0" fill="none" stroke="#18242a" stroke-width=".7"/></g></g></svg>`;
-/* the reader's whole screen, at real size, scaled down into the pool: desk + this spread, whose pool holds the same again */
-function nest(d){const{w,h,pw}=G,ph=Math.round(pw*1.42),pW=.92*.76*pw,pH=pW/1.55,k=Math.max(pW/w,pH/h);
+const AUTH=r=>r<=2?'A. N. AUTHOR':'';
+const pr=i=>S.lock&&S.lock.p.includes(i)?S.lock.r:S.round;
+/* the reader's whole screen at real size, scaled into the lower half of p8, upside down; it holds the same again */
+function nest(d){const{w,h,pw}=G,ph=Math.round(pw*1.42),rw=.92*pw,rh=.42*ph,k=Math.max(rw/w,rh/h);
  return `<div class="nest" data-k="${k}" style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:translateY(${16*k}px) scale(${k})"><div class="desk"></div><div class="nbook" style="width:${2*pw}px;height:${ph}px;margin:${-ph/2-16}px 0 0 ${-pw}px"><div class="nh l">${page(7,'lp',d)}</div><div class="nh r">${page(8,'rp',d)}</div></div></div>`}
-function pool(d){const r=S.round;let c='';
- if(S.dark||d)c=r<=2?FACE:r===3?(d<3?nest(d+1):''):r===4?'<div class="dust"></div>':'<div class="black"></div>';
- return `<div class="pool"><div class="pc${S.darkShown||d?' on':''}">${c}</div></div>`}
-function page(i,side,d=0){
- if(i===N)return endp(side,S.ans===5?'night':'');
+const levels=()=>Math.min(5,2+S.depth);
+function page(i,side,d=0){const r=pr(i);
+ if(i===N)return endp(side,S.round===5?'night':'');
  if(i<0||i>N)return endp(side);
- if(i===0)return paper(side,`<div class="tp"><div class="tt">THE SEEKER</div><div class="tsub">a journey within</div><div class="tau">${auth(S.round)}</div></div><div class="tpub">LANTERN PRESS · EBOOK EDITION</div>`,'','','title',0);
- const r=i<=8?S.round:S.ans,t=text(i);let body=P(t),cls=i>=9&&r===5?'night':'';
+ if(i===0)return paper(side,`<div class="tp"><div class="tt">THE SEEKER</div><div class="tsub">a journey within</div>${AUTH(r)?`<div class="tau">${AUTH(r)}</div>`:''}</div><div class="tpub">LANTERN PRESS · EBOOK EDITION</div>`,'','','title',0);
+ const t=text(i,r);let cls=i>=9&&r===5?'night':'',extra='';
  if(i===7||i===8)cls+=' dk';
- if(i===8)body+=pool(d);else if(t.length&&t.length<44)cls+=' mid';
- return paper(side,body,r<=3?i:1,r<=4?'THE SEEKER':'',cls,i)}
+ if(i===8&&r===3&&(S.dark||d)&&d<levels())extra=`<div class="refl${S.darkShown||d?' on':''}"><div class="rin">${nest(d+1)}</div></div>`;
+ if(t.length&&t.length<44&&i!==8)cls+=' mid';
+ return paper(side,P(t),r<=2?i:1,r<=4?'THE SEEKER':'',cls,i,extra)}
 const story={page,
- cover:()=>`<div class="cover seek"><div class="ct">THE SEEKER</div><div class="cs">a journey within</div><div class="ca">${auth(S.coverR)}</div></div>`,
+ cover:()=>`<div class="cover seek"><div class="ct">THE SEEKER</div><div class="cs">a journey within</div>${AUTH(S.coverR)?`<div class="ca">${AUTH(S.coverR)}</div>`:''}</div>`,
  back:()=>`<div class="cover seek bk"><div class="cs">“I couldn’t put it down.”</div><div class="ca">A READER</div></div>`,
  canClose:()=>S.mode==='book'};
 
 /* ---------- the book ---------- */
-const W={base:1100,grace:450,spring:380,sun:1};
+const W={base:1100,grace:450,spring:380,sun:1,after:20000};
 class Book{
  constructor(el,st){this.el=el;this.st=st;this.s=0;this.state='closed';this.busy=false;this.cur=null;this.gen=0;
   el.innerHTML='<div class="under"></div><div class="half l"></div><div class="half r"></div>';
@@ -355,38 +364,45 @@ class Book{
 }
 const book=new Book(bookEl,story);
 
-/* ---------- rounds, sundown, answers ---------- */
-/* sundown: the overlay darkens p7/p8; ink and page edges follow so the text stays just legible */
+
+/* ---------- rounds, sundown ---------- */
+/* sundown: both cave pages darken toward the night palette; ink and page edges follow so the text stays legible */
 function setDark(v){const a=v*(S.round===5?.96:.94),t=clamp((v-.4)/.35,0,1),u=t*t*(3-2*t),mx=(x,y,t)=>`rgb(${x.map((c,i)=>Math.round(c+(y[i]-c)*t))})`;
  stage.style.setProperty('--dark',v.toFixed(3));stage.style.setProperty('--ink',mx([42,36,29],[195,202,214],u));stage.style.setProperty('--ink2',mx([128,111,88],[125,133,150],u));
  stage.style.setProperty('--e1',mx([212,198,166],[4,8,22],a));stage.style.setProperty('--e2',mx([199,184,148],[4,8,22],a))}
 function resetSun(){S.darkT=0;S.dark=S.darkShown=false;setDark(0)}
-function advance(){if(S.round>=5||S.mode!=='book')return;S.round++;S.seen=false;S.impatient=false;S.regress=0;S.hurry=S.hurryP=false;C.turns=[];resetSun();look()}
-book.onstart=(dir,from,to)=>{if(dir>0&&from<=4&&to>=5&&!S.dark)S.impatient=true};
+/* round 3 never advances at the beginning: the book has to go further, off the desk */
+function advance(force){if(S.round>=5||S.mode!=='book'||S.round===3&&!force)return false;
+ S.round++;Object.assign(S,{fruitDone:false,seen:false,sawPool:false,impatient:false,depth:0,hurry:false,hurryP:false});C.turns=[];resetSun();look();return true}
+/* pages the reader is looking at keep the old round until they are out of sight */
+function advanceAtStart(pages){const r=S.round;if(advance())S.lock={p:pages,r}}
+book.onstart=(dir,from,to)=>{
+ if(dir>0&&from<=4&&to>=5&&!S.dark)S.impatient=true;
+ if(dir<0&&to<=1&&S.seen)advanceAtStart(book.state==='open'?[2*from-1,2*from]:[])};
 book.oncommit=(dir,close)=>{
  if(dir>0&&!close){const t=performance.now();C.turns.push(t);C.turns=C.turns.slice(-3);if(C.turns.length===3&&t-C.turns[0]<=4500&&!S.hurry)S.hurryP=true}
- if(dir<0&&!close&&S.seen)advance()};
+ if(dir<0&&close&&S.round===3&&S.seen&&S.mode==='book')setTimeout(()=>pushOff(),0)};
 book.onrender=()=>{const st=book.state,s=book.s,open=st==='open';
- if(S.mode==='book'&&!open&&S.seen)advance();
- if(open&&s<=4||st==='closed')S.ans=S.round;
+ if(S.lock&&!(open&&S.lock.p.some(p=>p===2*s-1||p===2*s)))S.lock=null;
+ if(S.mode==='book'&&S.seen&&(open&&s<=1||st==='closed'))advanceAtStart(open?[2*s-1,2*s]:[]);
  if(open&&s<=4)S.impatient=false;
  if((!open||s<4)&&(S.darkT||S.dark))resetSun();
  if(S.hurryP&&!(open&&s===2)){S.hurry=true;S.hurryP=false}
  if(st!=='closed')S.coverR=S.round;
- if(open&&s>=7&&S.ans===S.round&&!S.impatient&&S.round<5&&S.mode==='book')S.seen=true;
- look()};
-function showPool(){book.render();S.darkShown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>bookEl.querySelectorAll('.pc').forEach(e=>e.classList.add('on'))))}
+ if(open&&s>=7&&S.sawPool&&!S.impatient&&S.round<5&&S.mode==='book'&&(S.round!==3||S.depth>=3))S.seen=true;
+ look();thumbSync()};
+function showPool(){book.render();S.darkShown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>bookEl.querySelectorAll('.half.r .refl').forEach(e=>e.classList.add('on'))))}
 
 /* ---------- holding, gripping, letting go ---------- */
-const C={space:false,grips:new Map(),drag:null,pend:null,H:0,regrip:false,flickT:0,graceT:0,lastG:false,lastH:false,turns:[],letting:false,dogT:0};
+const C={space:false,grips:new Map(),drag:null,pend:null,H:0,regrip:false,flickT:0,graceT:0,lastG:false,lastH:false,turns:[],letting:false,dogT:0,gripT0:0,exiting:false,stillT:0};
 const grip=()=>C.space||C.grips.size>0;
 const holding=()=>grip()||!!C.drag;
 function sync(){if(!S.started)return;const g=grip(),h=holding();
- if(g&&!C.lastG)gripRise();C.lastG=g;
+ if(g&&!C.lastG){C.gripT0=performance.now();gripRise()}if(!g)C.gripT0=0;C.lastG=g;
  if(!h&&C.lastH){clearTimeout(C.graceT);C.graceT=setTimeout(letGo,W.grace)}
  if(h&&!C.lastH)clearTimeout(C.graceT);
- C.lastH=h;readout()}
-function gripRise(){if(S.mode!=='book')return;
+ C.lastH=h;thumbSync();readout()}
+function gripRise(){if(S.mode!=='book'||S.away)return;
  if(book.cur){book.catchIt();return}
  if(book.state==='closed'&&!book.busy){book.openFront().then(()=>{C.H=0;readout()});return}
  if(book.state==='backclosed'&&!book.busy){book.openBack().then(()=>{C.H=book.s;readout()});return}
@@ -394,12 +410,12 @@ function gripRise(){if(S.mode!=='book')return;
  if(C.flickT){clearTimeout(C.flickT);C.flickT=0}
  C.H=book.s}
 async function letGo(){
- if(holding()||C.letting||S.mode!=='book')return;
+ if(holding()||C.letting||S.mode!=='book'||S.away)return;
  if(book.busy){C.graceT=setTimeout(letGo,180);return}
  if(C.flickT){clearTimeout(C.flickT);C.flickT=0}
  if(book.state!=='open')return;
  C.letting=true;let r;
- if(S.round===5&&book.s>=7){r=await book.riffle(1,book.maxS,{close:true,base:W.base*1.2});if(r==='done')await fall()}
+ if(S.round===5&&book.s>=7)await fall();
  else if(book.s<=4){r=await book.riffle(-1,0,{close:true,catchable:true});if(r==='done')C.H=0}
  else{r=await book.riffle(1,book.maxS,{close:true,catchable:true});if(r==='done')C.H=book.maxS}
  C.letting=false;readout()}
@@ -410,27 +426,53 @@ function afterTurn(){
  readout()}
 async function flickBack(){C.flickT=0;if(book.state!=='open'||S.mode!=='book')return;if(book.busy){C.flickT=setTimeout(flickBack,150);return}
  if(book.s===C.H)return;await book.riffle(Math.sign(C.H-book.s),C.H,{base:620});readout()}
-async function fall(){S.mode='void';look();const g=book.gen;
- try{await wrap.animate([{transform:'translateY(0) translateZ(0) rotateX(0deg) rotateZ(0deg)',opacity:1},{transform:'translateY(25%) translateZ(-2800px) rotateX(62deg) rotateZ(10deg)',opacity:0}],{duration:3200,easing:'cubic-bezier(.45,0,.85,.6)',fill:'forwards'}).finished}catch(_){return}
- if(g!==book.gen)return;wrap.style.visibility='hidden';clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,6000)}
+/* the last let-go: the book falls open, tipping back and away, leaves fanning and fluttering from the spine */
+async function fall(){S.mode='void';look();thumbSync();const g=book.gen,D=6000;book.busy=true;
+ const fan=[[0,-14],[0,-40],[0,-70],[0,-98],[-180,-128],[-180,-156]];
+ const lv=fan.map(([a0,t],k)=>{const z=(k-2.5)*.7,d=book.mk(book.pg(9+k,'rp'),book.pg(10+k,'lp'),a0,z);d.classList.add('fan');const f=[],ph=k*1.9,fq=.9+k*.21;
+  for(let i=0;i<=48;i++){const u=i/48,sec=u*D/1000,ang=a0+(t-a0)*(1-Math.exp(-7*u))+18*(1-Math.exp(-10*u))*Math.exp(-2*u)*Math.sin(2*Math.PI*fq*sec+ph);f.push({transform:`rotateY(${ang.toFixed(2)}deg) translateZ(${z}px)`})}
+  d.animate(f,{duration:D,fill:'forwards'});return d});
+ const a=wrap.animate([{transform:'none',opacity:1},{transform:'translateY(3%) translateZ(-420px) rotateX(34deg) rotateZ(2deg)',opacity:1,offset:.22},
+  {transform:'translateY(10%) translateZ(-2600px) rotateX(55deg) rotateZ(8deg)',opacity:1,offset:.75},{transform:'translateY(15%) translateZ(-5400px) rotateX(62deg) rotateZ(14deg)',opacity:0}],
+  {duration:D,easing:'cubic-bezier(.4,0,.8,.9)',fill:'forwards'});
+ try{await a.finished}catch(_){return}if(g!==book.gen)return;
+ wrap.style.visibility='hidden';lv.forEach(d=>d.remove());book.busy=false;clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,6000)}
 function dogUp(){if(S.mode==='void'){dog.style.transition='';dog.style.opacity=1;S.dogUp=true}}
 book.onthud=()=>wrap.animate([{transform:'translateY(0)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:190});
 
-/* round 3: paging back from the cave falls into the book in the pool */
-async function trap(){book.busy=true;const g=book.gen,nb=bookEl.querySelector('.pool .nbook');
+/* round 3: paging back from the cave falls into the reflection, one level deeper */
+async function trap(){book.busy=true;const g=book.gen,nb=bookEl.querySelector('.half.r .refl .nbook');
  try{
   if(!nb){await dip.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-in',fill:'forwards'}).finished;if(g!==book.gen)return;
-   S.regress++;book.render();await dip.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'}).finished}
+   S.depth++;book.render();await dip.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'}).finished}
   else{const R=bookEl.getBoundingClientRect(),M=nb.getBoundingClientRect(),k=M.width/R.width,fx=(M.left-k*R.left)/(1-k),fy=(M.top-k*R.top)/(1-k);
-   const ns=nb.parentNode,pl=ns.closest('.pool'),pr=pl.getBoundingClientRect(),kn=+ns.dataset.k,cx=G.w/2,cy=G.h/2-16;
-   pl.style.overflow='visible';pl.closest('.paper').style.overflow='visible';
-   ns.animate([{clipPath:`ellipse(${pr.width/2/kn}px ${pr.height/2/kn}px at ${cx}px ${cy}px)`},{clipPath:`ellipse(${G.w*.75}px ${G.h*.75+24}px at ${cx}px ${cy}px)`}],{duration:900,easing:'cubic-bezier(.7,0,.9,.5)',fill:'forwards'});
-   ns.animate([{'--dmax':.84},{'--dmax':.94}],{duration:900,easing:'ease-in',fill:'forwards'});
    zoom.style.transformOrigin=`${fx}px ${fy}px`;
-   const a=zoom.animate([{transform:'scale(1)'},{transform:`scale(${1/k})`}],{duration:900,easing:'ease-in-out',fill:'forwards'});
-   await a.finished;if(g!==book.gen)return;S.regress++;book.render();a.cancel();zoom.style.transformOrigin=''}
+   const a=zoom.animate([{transform:'scale(1)'},{transform:`scale(${1/k})`}],{duration:1000,easing:'ease-in',fill:'forwards'});
+   dip.animate([{opacity:0},{opacity:1}],{duration:420,delay:580,easing:'ease-in',fill:'forwards'});
+   await a.finished;if(g!==book.gen)return;S.depth++;book.render();a.cancel();zoom.style.transformOrigin='';
+   await dip.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'}).finished}
  }catch(_){return}
  book.busy=false;readout()}
+
+/* round 3 to 4: the closed book is pushed off the desk, and later pulled back */
+const pushable=()=>S.mode==='book'&&S.round===3&&S.seen&&book.state==='closed'&&!S.away;
+const OFF=()=>`translateX(${G.w*.8}px) translateZ(-2600px) rotateZ(12deg)`;
+async function pushOff(x0=0){if(S.away||S.mode!=='book')return;book.busy=true;const g=book.gen;
+ const a=wrap.animate([{transform:`translateX(${x0}px)`,opacity:1},{transform:`translateX(${G.w*.42}px) translateZ(-800px) rotateZ(5deg)`,opacity:.85,offset:.5},{transform:OFF(),opacity:0}],{duration:1500,easing:'cubic-bezier(.35,0,.6,1)',fill:'forwards'});
+ try{await a.finished}catch(_){return}if(g!==book.gen)return;
+ wrap.style.visibility='hidden';wrap.style.transform='';a.cancel();S.away=true;S.awayT=performance.now();book.busy=false;look();thumbSync();readout()}
+async function comeBack(){if(!S.away)return;S.away=false;advance(true);book.state='closed';book.s=0;C.H=0;S.coverR=S.round;book.render();book.busy=true;wrap.style.visibility='';const g=book.gen;
+ const a=wrap.animate([{transform:OFF(),opacity:0},{transform:'none',opacity:1}],{duration:1300,easing:'cubic-bezier(.2,.7,.3,1)'});
+ try{await a.finished}catch(_){return}if(g!==book.gen)return;book.busy=false;book.onthud();readout()}
+
+/* thumbprint under the grip */
+function thumbSync(){let x,y,on=false;
+ if(S.mode==='book'&&!S.away&&grip()&&wrap.style.visibility!=='hidden'){
+  const st=book.state,r=(st==='closed'?book.R:st==='backclosed'?book.L:bookEl).getBoundingClientRect(),gs=[...C.grips.values()];
+  if(gs.length){const p=gs[gs.length-1];if(p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom){x=p.x;y=p.y;on=true}}
+  else if(C.space){x=st==='backclosed'?r.left+G.pw*.17:r.right-G.pw*.17;y=r.bottom-G.pw*.2;on=true}}
+ if(S.mode==='after')return;
+ if(on){thumb.style.left=x+'px';thumb.style.top=y+'px'}thumb.classList.toggle('on',on)}
 
 /* ---------- pointer and keys ---------- */
 let bgl=null;
@@ -439,23 +481,48 @@ function bgSet(a){if(bgl)bgl.style.transform=`rotateY(${a}deg)`}
 function bgEnd(a,commit,dir){if(!bgl)return;const el=bgl;bgl=null;const to=dir>0?(commit?-180:0):(commit?0:-180);
  el.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${to}deg)`}],{duration:340,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished.then(()=>el.remove(),()=>{})}
 let fl=null;
-function enterAfter(){hardReset();Object.assign(S,{mode:'after',round:0,ans:0,coverR:0});wrap.style.visibility='';book.state='open';book.s=1;C.H=1;size();book.render()}
+function enterAfter(){hardReset();Object.assign(S,{mode:'after',round:0,coverR:0,shrink:0});wrap.style.visibility='';book.state='open';book.s=1;C.H=1;size();book.render()}
+/* after: holding slowly shrinks the full-screen book back toward the desk, letting go lets it grow back */
+function deskPw(w,h){return Math.floor(Math.max(110,Math.min(560,(w-28)/2,(h-110)/1.42)))}
+function afterDims(u){const w=G.w,h=G.h,fp=w/2,dp=deskPw(w,h),L=(a,b)=>a+(b-a)*u;
+ return{pw:L(fp,dp),ph:L(h,dp*1.42),fs:L(Math.min(fp*.08,h*.047),dp*.067),off:L(0,16)}}
+function setDims(d){stage.style.setProperty('--pw',d.pw+'px');stage.style.setProperty('--ph',d.ph+'px');stage.style.setProperty('--fs',d.fs+'px');stage.style.setProperty('--off',d.off+'px')}
+/* reaching desk size while held (or leaving full screen) makes it the heavy book again, closed on its cover */
+async function afterExit(dur){if(S.mode!=='after'||C.exiting)return;
+ const o=afterDims(S.shrink);hardReset();C.exiting=true;Object.assign(S,{mode:'book',round:0,coverR:0});book.busy=true;const g=book.gen;
+ look();size();const t={pw:G.pw,ph:G.ph,fs:G.pw*.067,off:16},t0=performance.now();
+ if(dur)await new Promise(res=>{const step=now=>{if(g!==book.gen)return res();const u=clamp((now-t0)/dur,0,1),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,L=k=>o[k]+(t[k]-o[k])*e;
+  setDims({pw:L('pw'),ph:L('ph'),fs:L('fs'),off:L('off')});if(u<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+ C.exiting=false;if(g!==book.gen)return;size();book.busy=false;
+ await book.riffle(-1,0,{close:true});C.H=0;readout()}
 function fullPrep(){if(fl)return;enterAfter();fl=document.createElement('div');fl.className='fullleaf';
  fl.innerHTML='<div class="face front"><div class="vface"></div></div><div class="face back"><div class="vface vb"></div></div>';full.appendChild(fl)}
 function fullEnd(a){const el=fl;fl=null;if(!el)return;const commit=a<-55;
  el.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${commit?-180:0}deg)`}],{duration:commit?750:320,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished.then(()=>{el.remove();
   if(!commit){S.mode='void';wrap.style.visibility='hidden';dog.style.opacity=1;S.dogUp=true;size();look()}
   readout()},()=>{})}
-function startOver(id,g){if(S.mode!=='book'||book.state==='open'||book.busy||C.space)return false;
+const lift=a=>Math.sin(Math.abs(a)*Math.PI/180)*G.pw*.12,tilt=a=>`translateZ(${lift(a).toFixed(1)}px) rotateY(${a}deg)`;
+function startOver(id,g,dx){if(S.mode!=='book'||book.state==='open'||book.busy||C.space)return false;
+ if(S.away){if(dx<0&&performance.now()-S.awayT>=3000){comeBack();return true}return false}
+ if(dx>0&&pushable()){book.busy=true;C.drag={kind:'push',id,x0:g.x,dx:0};return true}
  const from=book.state;backEl.innerHTML=from==='closed'?`<div class="half l">${story.back()}</div>`:`<div class="half r">${story.cover()}</div>`;
+ $('#efore').style.left=from==='closed'?'100%':'0';$('#espine').style.left='50%';wrap.classList.add('over');
  book.busy=true;C.drag={kind:'over',id,x0:g.x,from,a:0};return true}
-async function overEnd(d){const commit=Math.abs(d.a)>90,to=commit?(d.from==='closed'?-180:180):0,gen=book.gen;
- const a=wrap.animate([{transform:`rotateY(${d.a}deg)`},{transform:`rotateY(${to}deg)`}],{duration:420,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'});
+async function overEnd(d){const commit=Math.abs(d.a)>90,to=commit?(d.from==='closed'?-180:180):0,gen=book.gen,fr=[];
+ for(let k=0;k<=8;k++)fr.push({transform:tilt(d.a+(to-d.a)*k/8)});
+ const a=wrap.animate(fr,{duration:Math.max(260,850*Math.abs(to-d.a)/180),easing:'cubic-bezier(.35,.1,.3,1)',fill:'forwards'});
  try{await a.finished}catch(_){return}if(gen!==book.gen)return;
- wrap.style.transform='';a.cancel();backEl.innerHTML='';
+ wrap.style.transform='';a.cancel();backEl.innerHTML='';wrap.classList.remove('over');
  if(commit){book.state=d.from==='closed'?'backclosed':'closed';book.s=book.state==='closed'?0:book.maxS}
- book.busy=false;book.render();if(commit)book.onthud();if(grip())gripRise();readout()}
+ book.busy=false;book.render();if(commit)settle();if(grip())gripRise();readout()}
+function settle(){wrap.animate([{transform:'translateY(0)'},{transform:'translateY(7px)',offset:.35},{transform:'translateY(-2px)',offset:.7},{transform:'translateY(0)'}],{duration:340,easing:'ease-out'});
+ const u=bookEl.querySelector('.under');if(u)u.animate([{boxShadow:'0 26px 50px rgba(0,0,0,.6)'},{boxShadow:'0 8px 20px rgba(0,0,0,.92)',offset:.35},{boxShadow:'0 26px 50px rgba(0,0,0,.6)'}],{duration:460})}
+async function pushEnd(d){const gen=book.gen;
+ if(d.dx>G.pw*.45){book.busy=false;return pushOff(d.dx*.85)}
+ const a=wrap.animate([{transform:`translateX(${d.dx*.85}px)`},{transform:'none'}],{duration:260,easing:'ease-out'});wrap.style.transform='';
+ try{await a.finished}catch(_){return}if(gen===book.gen)book.busy=false}
 function startDrag(e,g){const id=e.pointerId;
+ if(S.away){if(e.clientX-g.x<0&&performance.now()-S.awayT>=3000)comeBack();return}
  if(S.mode==='void'){if(!S.dogUp)return;fullPrep();C.grips.delete(id);C.drag={kind:'full',id,x0:g.x,a:0};return}
  if(book.state!=='open'||book.busy)return;
  const r=bookEl.getBoundingClientRect();if(g.x<r.left||g.x>r.right||g.y<r.top||g.y>r.bottom)return;
@@ -467,16 +534,17 @@ function startDrag(e,g){const id=e.pointerId;
 function pendGrip(id){const p=C.pend;if(!p||p.id!==id)return;clearTimeout(p.t);C.pend=null;C.grips.set(id,p.g);sync()}
 stage.addEventListener('pointerdown',e=>{if(e.button>0)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
  const g={x:e.clientX,y:e.clientY};
- /* on a closed book a pointer only becomes a grip once it rests; moving first drags the book over */
+ /* on a closed book a pointer only becomes a grip once it rests; moving first drags the book over (or away) */
  if(S.started&&S.mode==='book'&&book.state!=='open'&&!book.busy&&!grip()&&!C.pend){C.pend={id:e.pointerId,g,t:setTimeout(()=>pendGrip(e.pointerId),200)};return}
  C.grips.set(e.pointerId,g);sync()});
 stage.addEventListener('pointermove',e=>{const d=C.drag;
  if(d&&d.id===e.pointerId){const dx=e.clientX-d.x0;
   if(d.kind==='page'){d.a=d.dir>0?clamp(dx/(d.pw*1.5)*180,-180,0):clamp(-180+dx/(d.pw*1.5)*180,-180,0);book.setAngle(d.leaf,d.a);bgSet(d.a)}
-  else if(d.kind==='over'){const a=dx/(G.pw*1.4)*180;d.a=d.from==='closed'?clamp(a,-180,0):clamp(a,0,180);wrap.style.transform=`rotateY(${d.a}deg)`}
+  else if(d.kind==='over'){const a=dx/(G.pw*1.4)*180;d.a=d.from==='closed'?clamp(a,-180,0):clamp(a,0,180);wrap.style.transform=tilt(d.a)}
+  else if(d.kind==='push'){d.dx=Math.max(0,dx);wrap.style.transform=`translateX(${d.dx*.85}px) rotateZ(${d.dx*.006}deg)`}
   else if(d.kind==='full'){d.a=clamp(dx/stage.clientWidth*240,-180,0);if(fl)fl.style.transform=`rotateY(${d.a}deg)`}
   return}
- const p=C.pend;if(p&&p.id===e.pointerId){if(Math.abs(e.clientX-p.g.x)<10)return;clearTimeout(p.t);C.pend=null;if(!startOver(e.pointerId,p.g))C.grips.set(e.pointerId,p.g);sync();return}
+ const p=C.pend;if(p&&p.id===e.pointerId){if(Math.abs(e.clientX-p.g.x)<10)return;clearTimeout(p.t);C.pend=null;if(!startOver(e.pointerId,p.g,e.clientX-p.g.x))C.grips.set(e.pointerId,p.g);sync();return}
  const g=C.grips.get(e.pointerId);if(!g||C.drag||Math.abs(e.clientX-g.x)<10)return;
  startDrag(e,g);sync()});
 function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend=null}
@@ -484,49 +552,59 @@ function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend
  if(d&&d.id===e.pointerId){C.drag=null;
   if(d.kind==='page'){const commit=d.dir>0?d.a<-75:d.a>-105;bgEnd(d.a,commit,d.dir);book.finish(d.leaf,d.a,commit,300).then(afterTurn)}
   else if(d.kind==='over')overEnd(d);
+  else if(d.kind==='push')pushEnd(d);
   else if(d.kind==='full')fullEnd(d.a)}
  sync()}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.code!=='Space'){if((e.key==='m'||e.key==='M')&&S.started){dr.classList.toggle('open');readout()}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
+ if(e.code!=='Space'){if((e.key==='m'||e.key==='M')&&S.started){dr.classList.toggle('open');readout()}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
 addEventListener('keyup',e=>{if(e.code!=='Space')return;e.preventDefault();C.space=false;sync()});
 addEventListener('blur',()=>{C.space=false;C.grips.clear();sync()});
 
 /* ---------- look, loop, chrome ---------- */
 function bar(){let h='';
- if(S.mode==='book'&&S.round<=4){const pg=S.round===4?'1':book.state==='open'?(book.s?`${2*book.s-1}–${2*book.s}`:'title'):book.state==='closed'?'cover':'back';
-  h=`<span>◀</span><span>▶</span><b>${pg}</b><i>/ ${S.round===4?1:N}</i><span>⤢</span><i>eBook Viewer</i>`}
+ if(S.mode==='book'&&S.round<=4&&!S.away){const pg=S.round>=3?'1':book.state==='open'?(book.s?`${2*book.s-1}–${2*book.s}`:'title'):book.state==='closed'?'cover':'back';
+  h=`<span>◀</span><span>▶</span><b>${pg}</b><i>/ ${S.round>=3?1:N}</i><span>⤢</span><i>eBook Viewer</i>`}
  barEl.innerHTML=h}
 function look(){stage.className=`stage r${S.round} m-${S.mode}`;bar()}
 let lastT=0;
 function loop(now){const dt=lastT?Math.min(100,now-lastT):0;lastT=now;
  if(!S.dark&&book.state==='open'&&book.s===4&&(S.mode==='after'||S.mode==='book'&&grip())){
-  S.darkT+=dt;const thr=SUN[S.round]*W.sun*1000;setDark(clamp(S.darkT/thr,0,1));if(S.darkT>=thr){S.dark=true;readout()}}
+  S.darkT+=dt;const thr=SUN[S.round]*W.sun*1000;setDark(clamp(S.darkT/thr,0,1));if(S.darkT>=thr){S.dark=true;if(S.mode==='book')S.sawPool=true;readout()}}
  if(S.dark&&!S.darkShown&&book.state==='open'&&book.s===4&&!book.busy)showPool();
+ if(S.mode==='book'&&!S.fruitDone&&book.state==='open'&&book.s===2&&grip()&&!C.drag&&!book.busy){C.stillT+=dt;if(C.stillT>=25000*W.sun)fruition()}else C.stillT=0;
+ if(S.mode==='after'&&!C.exiting&&dt){const h=grip(),u=clamp(S.shrink+(h?1:-1)*dt/W.after,0,1);
+  if(u!==S.shrink){S.shrink=u;size();deskEl.style.opacity=u.toFixed(3)}
+  if(h&&u>=1)afterExit(0)}
  requestAnimationFrame(loop)}
-const ROWS=[['0 Name (he)','Jimmy, third person. The pool shows his face. Let go of the name.'],
- ['1 Story (he, name erased)','The name is rubbed out of every page and the title page. Let go of the story.'],
- ['2 The one who sees (you)','Every page says you. Let go of the one who sees.'],
- ['3 Looking for the looker (I, the book in the pool)','The pool shows the reader’s own screen. Paging back from the cave loops deeper. Let go of everything.'],
- ['4 Everything, then nothing (heart)','Sparse pages, every page is 1, sparkling dark. Let go of letting go.'],
- ['5 Letting go of letting go (gut)','Nearly no words, night pages. Let go at the end and the book falls.'],
+/* hidden: a long still hold on the counting spread; a hard 200 ms cut to black, and the book is one spread on */
+function fruition(){S.fruitDone=true;S.fruitions++;C.stillT=0;dip.getAnimations().forEach(a=>a.cancel());dip.style.opacity=1;
+ if(C.flickT){clearTimeout(C.flickT);C.flickT=0}book.s=3;C.H=3;book.render();setTimeout(()=>{dip.style.opacity=''},200);readout()}
+const ROWS=[['0 Ren: the name','He has a name and a face. The master takes the name away.'],
+ ['1 The student: the doer','Everything he did. Who was there before the doing?'],
+ ['2 The boy in the story','He is a story somebody is reading. Who?'],
+ ['3 Looking for the reader','The water holds a faint reflection of this screen. Page back from the cave three times, then go past the beginning.'],
+ ['4 Before the beginning (heart)','Things arise and are done. Sparkling dark, every page 1.'],
+ ['5 The holding (gut)','Almost no words. Let go at the end and the book falls open.'],
  ['Void','Nothing. After a while a corner of the dark lifts. Drag it.'],
- ['After: the same book','Round 0 again, full screen, nothing needs holding.']];
+ ['After','Round 0 again, full screen, nothing needs holding. Holding slowly shrinks it back to the desk.']];
 function readout(){if(!dr.classList.contains('open'))return;const thr=SUN[S.round]*W.sun*1000;
- $('#ro').textContent=`mode      ${S.mode}\nround     ${S.round}   ans ${S.ans}   seen ${S.seen?'yes':'no'}\ndark      ${Math.round(clamp(S.darkT/thr,0,1)*100)}%${S.dark?' (dark)':''}\nimpatient ${S.impatient?'yes':'no'}   regress ${S.regress}   hurry ${S.hurry?'yes':'no'}\nbook      ${book.state}, spread ${book.s}\nheld at   spread ${C.H}\ngrip      ${grip()?'yes':'no'}   holding ${holding()?'yes':'no'}`;
+ $('#ro').textContent=`mode      ${S.mode}${S.away?' (book pushed away)':''}\nround     ${S.round}   seen ${S.seen?'yes':'no'}   sawPool ${S.sawPool?'yes':'no'}\ndark      ${Math.round(clamp(S.darkT/thr,0,1)*100)}%${S.dark?' (dark)':''}\nimpatient ${S.impatient?'yes':'no'}   depth ${S.depth}   hurry ${S.hurry?'yes':'no'}   fruitions ${S.fruitions}\nbook      ${book.state}, spread ${book.s}\nheld at   spread ${C.H}\ngrip      ${grip()?'yes':'no'}   holding ${holding()?'yes':'no'}`;
  const cur=S.mode==='void'?6:S.mode==='after'?7:S.round;
  document.querySelectorAll('.stg').forEach((el,i)=>el.classList.toggle('on',i===cur))}
 function hardReset(){clearTimeout(C.flickT);clearTimeout(C.graceT);clearTimeout(C.dogT);C.flickT=C.graceT=0;book.gen++;
  bookEl.querySelectorAll('.leaf').forEach(l=>l.remove());book.cur=null;book.busy=false;
- [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';zoom.style.transformOrigin='';backEl.innerHTML='';
+ [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';wrap.classList.remove('over');zoom.style.transformOrigin='';backEl.innerHTML='';
  document.querySelectorAll('.bgleaf,.fullleaf').forEach(x=>x.remove());bgl=null;fl=null;
- dog.style.transition='none';dog.style.opacity=0;if(C.pend)clearTimeout(C.pend.t);
- Object.assign(S,{seen:false,impatient:false,regress:0,hurry:false,hurryP:false,dogUp:false});resetSun();C.turns=[];C.drag=null;C.pend=null;C.letting=false;C.regrip=false}
+ dog.style.transition='none';dog.style.opacity=0;if(C.pend)clearTimeout(C.pend.t);thumb.classList.remove('on');thumb.style.removeProperty('--tp');
+ ['--off','--fs'].forEach(p=>stage.style.removeProperty(p));deskEl.style.opacity='';
+ Object.assign(S,{fruitDone:false,seen:false,sawPool:false,impatient:false,depth:0,hurry:false,hurryP:false,dogUp:false,lock:null,away:false});resetSun();C.turns=[];C.drag=null;C.pend=null;C.letting=false;C.regrip=false;C.exiting=false}
 function jump(k){
  if(k===7){enterAfter();look();readout();return}
  hardReset();S.mode='book';
- if(k<=5){S.round=S.ans=S.coverR=k;book.state='closed';book.s=0;C.H=0}
- else{S.mode='void';S.round=S.ans=5;book.state='backclosed';book.s=book.maxS;wrap.style.visibility='hidden';C.dogT=setTimeout(dogUp,6000)}
+ if(k<=5){S.round=S.coverR=k;book.state='closed';book.s=0;C.H=0}
+ else{S.mode='void';S.round=5;book.state='backclosed';book.s=book.maxS;wrap.style.visibility='hidden';C.dogT=setTimeout(dogUp,6000)}
  size();book.render();look();readout()}
 $('#stgs').innerHTML=ROWS.map(([n,t],i)=>`<div class="stg"><div><b>${n}</b><span>${t}</span></div><button data-j="${i}">Jump</button></div>`).join('');
 $('#stgs').onclick=e=>{const b=e.target.closest('button');if(b){b.blur();jump(+b.dataset.j)}};
@@ -535,10 +613,11 @@ $('#mapb').onclick=e=>{e.currentTarget.blur();dr.classList.toggle('open');readou
 $('#drx').onclick=e=>{e.currentTarget.blur();dr.classList.remove('open')};
 [['wb','base','wbv',' ms'],['wg','grace','wgv',' ms'],['ws','spring','wsv',' ms'],['wn','sun','wnv','×']].forEach(([id,key,lab,u])=>{const el=$('#'+id);el.value=W[key];$('#'+lab).textContent=W[key]+u;el.oninput=()=>{W[key]=+el.value;$('#'+lab).textContent=W[key]+u};el.onchange=()=>el.blur()});
 function size(){const w=stage.clientWidth,h=stage.clientHeight;
- const af=S.mode==='after',pw=af?w/2:Math.floor(Math.max(110,Math.min(560,(w-28)/2,(h-110)/1.42))),ph=af?h:Math.round(pw*1.42);
- G.w=w;G.h=h;G.pw=pw;stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',ph+'px');
- /* after: the two pages are the two halves of the screen; the type fits the shorter of width and height */
- if(af)stage.style.setProperty('--fs',Math.min(pw*.08,ph*.047)+'px');else stage.style.removeProperty('--fs')}
+ G.w=w;G.h=h;
+ /* after: at rest the two pages are the two halves of the screen; the type fits the shorter of width and height */
+ if(S.mode==='after'){const d=afterDims(S.shrink);G.pw=d.pw;G.ph=d.ph;setDims(d);return}
+ const pw=deskPw(w,h),ph=Math.round(pw*1.42);G.pw=pw;G.ph=ph;stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',ph+'px');
+ ['--fs','--off'].forEach(p=>stage.style.removeProperty(p))}
 
 const intro=$('#intro');
 $('#introtext').innerHTML=touchy
@@ -548,7 +627,9 @@ function goFull(){const el=document.documentElement;if(document.fullscreenElemen
 function begin(){if(S.begun)return;S.begun=true;goFull();intro.classList.add('gone');
  setTimeout(()=>{intro.style.display='none';S.started=true;size();sync()},900)}
 intro.addEventListener('click',begin);
-const resized=()=>{size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round===3)book.render()};addEventListener('resize',resized);document.addEventListener('fullscreenchange',resized);
+const resized=()=>{if(C.exiting)return;size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round===3)book.render()};
+addEventListener('resize',resized);
+document.addEventListener('fullscreenchange',()=>{resized();if(!document.fullscreenElement&&S.mode==='after')afterExit(600)});
 window.__seek={book,S,C,W,G,jump,story};size();book.render();look();requestAnimationFrame(loop);
 }
 </script>
