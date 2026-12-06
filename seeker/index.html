@@ -100,31 +100,37 @@ button:hover{border-color:#6a5f52}
 .plate{position:absolute;left:16%;right:16%;top:30%;border:1px solid #8a7656;outline:1px solid #8a7656;outline-offset:3px;padding:1.1em .9em 1.6em;text-align:center;color:#4c3f2c;font-size:.8em}
 .plate span{display:block;border-bottom:1px solid #6d5c43;height:1.9em}
 .foryou{position:absolute;left:0;right:0;top:44%;text-align:center;font-style:italic;color:#4c3f2c}
-/* round 3: the book in the water, moonlit and readable; each level fainter and smaller */
-.refl{position:absolute;left:0;right:0;top:31%;bottom:2%;overflow:hidden;opacity:0;transition:opacity 2.5s;background:radial-gradient(ellipse 46% 36% at 50% 50%,rgba(200,214,236,.3),rgba(150,170,205,.12) 60%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 46% 42% at 50% 50%,#000 40%,rgba(0,0,0,.7) 72%,transparent 100%);mask-image:radial-gradient(ellipse 46% 42% at 50% 50%,#000 40%,rgba(0,0,0,.7) 72%,transparent 100%)}
-.refl.on{opacity:.92}
-.nest .refl{opacity:.72;transition:none}
-/* the water mirrors the book upside down */
-.rin{position:absolute;inset:0;transform:scaleY(-1)}
-.nest{position:absolute;left:50%;top:50%;transform-origin:50% 50%;--dmax:0}
-.nest .desk{display:none}
-.nest .paper{background:var(--grain),linear-gradient(170deg,#f2f5fa,#d8e0eb);background-size:160px,auto;color:#1e2633}
-.nest .rp,.nest .lp{box-shadow:none}
-.nest .nbook{box-shadow:none}
-.nest .paper.p8::after{display:none}
-/* round 4: the water holds the book itself, upright, the same paper, so a zoom can land on it exactly */
-.refl.esc{background:none;left:3%;right:3%;top:30%;bottom:4%;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important;-webkit-mask-image:radial-gradient(ellipse calc(44% + var(--mx)) calc(34% + var(--mx)) at 50% 50%,#000 calc(36% + var(--mx)),rgba(0,0,0,.6) calc(66% + var(--mx)),transparent calc(100% + var(--mx)));mask-image:radial-gradient(ellipse calc(44% + var(--mx)) calc(34% + var(--mx)) at 50% 50%,#000 calc(36% + var(--mx)),rgba(0,0,0,.6) calc(66% + var(--mx)),transparent calc(100% + var(--mx)))}
-.refl.esc .rin{transform:none}
-.esc .nest{overflow:hidden}
-.esc .nest .desk{display:block}
-.esc .nest .refl.esc{opacity:1}
-.nest .nbar:empty{display:none}
-.esc .nest{--dmax:.3}
-.esc .nest .paper{background:var(--grain),linear-gradient(170deg,#f1e8d2,#e5d8bb);background-size:160px,auto;color:#2a241d}
-.esc .nest .paper.p8::after{display:block}
-.esc .nest .rp{box-shadow:inset 16px 0 18px -12px rgba(70,45,20,.55)}.esc .nest .lp{box-shadow:inset -16px 0 18px -12px rgba(70,45,20,.55)}
-.stage.escing #book > .half > .dk.rp{box-shadow:inset 16px 0 18px -12px rgba(70,45,20,.55)}.stage.escing #book > .half > .dk.lp{box-shadow:inset -16px 0 18px -12px rgba(70,45,20,.55)}
-.veil{position:absolute;inset:0;background:var(--dust),#0d0b0a;background-size:256px,auto;opacity:0;pointer-events:none}
+/* round 4, the Escher loop: a moonlit pool on p8 holding the whole screen again, in a dark hollow */
+.pool{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;pointer-events:none}.pool.on{opacity:1}
+.nested .pool{transition:none}
+.water{position:absolute;background:radial-gradient(closest-side,#0b0a0b 0,#0d1219 52%,#16202f 74%,#28354a 87%,#3d4b60 93%,rgba(96,108,128,.5) 96%,rgba(150,160,175,.18) 98.5%,rgba(200,200,200,0) 100%)}
+.water::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 66% 10%,rgba(160,180,210,.22),transparent 70%)}
+.water::after{content:"";position:absolute;left:52%;top:9%;width:30%;height:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(232,240,255,.55),transparent)}
+.hollow{position:absolute;background:#0b0908;box-shadow:0 0 calc(var(--pw) * .05) calc(var(--pw) * .02) #0b0908}
+.copy{position:absolute;left:0;top:0;transform-origin:0 0}
+.scr{position:absolute;left:0;top:0;overflow:hidden;background:#0b0908}
+.cbook{position:absolute;left:50%;top:50%}
+.cbook .under{transform:none}
+.eveil{position:absolute;inset:0;opacity:.26;pointer-events:none;background:radial-gradient(70% 60% at 72% 12%,#1e2e48,#0b1320 70%)}
+/* every screen's own edge melts into the dark (round 4 only); in the pool that dark is the hollow the copy floats in */
+.melt{position:absolute;inset:0;pointer-events:none;display:none;z-index:6;
+ background:linear-gradient(90deg,#0b0908,rgba(11,9,8,0)) left top / var(--fe) 100% no-repeat,linear-gradient(270deg,#0b0908,rgba(11,9,8,0)) right top / var(--fe) 100% no-repeat,
+  linear-gradient(180deg,#0b0908,rgba(11,9,8,0)) left top / 100% var(--fe) no-repeat,linear-gradient(0deg,#0b0908,rgba(11,9,8,0)) left bottom / 100% var(--fe) no-repeat}
+.stage.r4.m-book .melt{display:block}
+/* the fold overlay: the left half of the screen turns over about the centre line */
+.fzov{position:absolute;inset:0;z-index:7;pointer-events:none}
+.fdim{position:absolute;left:50%;top:0;width:50%;height:100%;background:#000;opacity:0}
+.fund{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
+.fush{position:absolute;inset:0;background:#0a0908;opacity:0}
+.ffold{position:absolute;inset:0;perspective-origin:50% 50%}
+.fleaf{position:absolute;left:0;top:0;width:50%;height:100%;transform-origin:100% 50%;transform-style:preserve-3d}
+.lf{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lf.back{transform:rotateY(180deg)}
+.hs{position:absolute;top:0;left:0}
+.lshade{position:absolute;inset:0;background:#0a0908;opacity:0}
+.crease{position:absolute;inset:0;opacity:0}
+.front .crease{background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,.15) 12%,transparent 35%,transparent 94%,rgba(215,226,245,.22) 99.3%,rgba(240,244,252,.5))}
+.back .crease{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.15) 12%,transparent 35%,transparent 94%,rgba(215,226,245,.22) 99.3%,rgba(240,244,252,.5))}
 .nbook{position:absolute;left:50%;top:50%}
 .nh{position:absolute;top:0;width:50%;height:100%;left:0}.nh.r{left:50%}
 .cover{position:absolute;inset:0;border-radius:0 3px 3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;text-align:center;padding:12%;font-family:"EB Garamond",Georgia,serif;font-size:calc(var(--pw)*.07);backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -190,10 +196,10 @@ button:hover{border-color:#6a5f52}
     <div class="desk"></div>
     <div class="alive"></div>
     <div class="wrap" id="wrap"><div class="book" id="book"></div><div class="backside" id="back"></div><div class="edge fore" id="efore"></div><div class="edge spine" id="espine"></div></div>
+    <div class="bar" id="bar"></div><div class="melt"></div>
   </div>
   <div class="full" id="full"></div>
   <div class="dogear" id="dog"></div>
-  <div class="bar" id="bar"></div>
   <div class="dip" id="dip"></div>
 </main>
 <button id="mapb" aria-label="Story map">≡</button>
@@ -372,20 +378,31 @@ const TITLE=(r,c)=>r<=1?`<div class="${c}t">THE SEEKER</div><div class="${c}s">a
 /* the endpaper facing the title page */
 const FLY=r=>r===3?'<div class="plate"><i>This book belongs to</i><span></span></div>':r===4?'<div class="foryou">For you.</div>':'';
 const pr=i=>S.lock&&S.lock.p.includes(i)?S.lock.r:S.round;
-/* this spread at real size, scaled into the water on p8; its own p8 holds the same again */
-function nest(d,r){const{w,h,pw}=G,ph=Math.round(pw*1.42),esc=r===4,k=esc?Math.min(.94*pw/w,.64*ph/h):Math.min(.84*pw/(2*pw),.6*ph/ph);
- return `<div class="nest" data-k="${k}" style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:translateY(${esc?0:16*k}px) scale(${k})"><div class="desk"></div>${esc?'<div class="alive"></div>':''}<div class="bar nbar">${barHTML()}</div><div class="nbook" style="width:${2*pw}px;height:${ph}px;margin:${-ph/2-16}px 0 0 ${-pw}px"><div class="nh l">${page(7,'lp',d)}</div><div class="nh r">${page(8,'rp',d)}</div></div></div>`}
-const levels=()=>3;
-function page(i,side,d=0){const r=pr(i);
+/* round 4, the Escher loop (ported from the approved fold/zoom demo). At the cave after the moon:
+   forward zooms exponentially into the whole screen held in the pool; backward turns the left half of the
+   screen over about the centre line, so the screen becomes a spread of a larger book and lands on the next
+   level out. Inward depth is finite (the bottom is absolute level 3, an empty pool); outward is endless. */
+const INNER=3;
+function poolGeo(){const W=G.w,H=G.h,pw=G.pw,ph=G.ph,wx=pw*.04,wy=ph*.37,ww=pw*.92,wh=ph*.53,k=.8/Math.hypot(W/ww,H/wh);
+ let L=1;while(Math.pow(k,L)*Math.max(W,H)>.6&&L<8)L++;return{W,H,pw,ph,wx,wy,ww,wh,k,x:wx+(ww-k*W)/2,y:wy+(wh-k*H)/2,L}}
+const inDepth=(rel,budget)=>Math.max(0,Math.min(INNER-(S.lvl+rel),budget));
+/* one whole screen: desk, the dark, the book at the cave, its pool, the toolbar */
+function scr(rel,top,budget){const g=poolGeo();
+ return `<div class="scr${top?'':' nested'}" style="width:${g.W}px;height:${g.H}px"><div class="desk"></div><div class="alive"></div>`+
+  `<div class="cbook" style="width:${2*g.pw}px;height:${g.ph}px;margin:${-g.ph/2-16}px 0 0 ${-g.pw}px"><div class="under"></div><div class="nh l">${page(7,'lp',rel,1)}</div><div class="nh r">${page(8,'rp',rel,1,budget)}</div></div>`+
+  `<div class="bar">${barHTML()}</div><div class="melt"></div>${top?'':'<div class="eveil"></div>'}</div>`}
+function pool(rel,budget,on){const g=poolGeo(),n=inDepth(rel,budget);
+ return `<div class="pool${on?' on':''}"><div class="water" style="left:${g.wx}px;top:${g.wy}px;width:${g.ww}px;height:${g.wh}px"></div>`+
+  (n>=1?`<div class="hollow" style="left:${g.x}px;top:${g.y}px;width:${g.k*g.W}px;height:${g.k*g.H}px"></div><div class="copy" style="width:${g.W}px;height:${g.H}px;transform:translate(${g.x}px,${g.y}px) scale(${g.k})">${scr(rel+1,false,budget-1)}</div>`:'')+`</div>`}
+function page(i,side,d=0,cp=0,budget){const r=pr(i);
  if(i===N)return endp(side,S.round===5?'night':'');
  if(i===-1)return endp(side,'',FLY(r));
  if(i<0||i>N)return endp(side);
  if(i===0)return paper(side,`<div class="tp">${TITLE(r,'tp')}</div>${r<=4?`<div class="tpub">${r===4?LANT:''}<div>LANTERN PRESS</div><div class="tprn">${PRINTING[r]}</div></div>`:''}`,'','','title',0);
  const t=text(i,r,d);if(t===POEM)return paper(side,POEMHTML,r<=2?i:1,'','poem',i);let cls=i>=9&&r===5?'night':'',extra='';
  if(i===7||i===8)cls+=' dk p'+i;
- if((i===7||i===8)&&r===4)extra+='<div class="veil"></div>';
  if(i===8&&r===3&&S.mode==='book'&&S.dark)extra+=`<div class="sheet${S.darkShown?' on':''}"><i></i><i></i><i></i><i></i></div>`;
- if(i===8&&r===4&&(S.dark||d)&&d<levels())extra+=`<div class="refl${r===4?' esc':''}${S.darkShown||d?' on':''}"><div class="rin">${nest(d+1,r)}</div></div>`;
+ if(i===8&&r===4&&(cp||S.dark&&S.mode==='book'))extra+=pool(d,budget??poolGeo().L,cp||S.darkShown);
  if(t.length&&t.length<44&&i!==8)cls+=' mid';
  return paper(side,P(t),r<=2?i:1,r<=4?'THE SEEKER':'',cls,i,extra)}
 const story={page,
@@ -394,7 +411,7 @@ const story={page,
  canClose:()=>S.mode==='book'};
 
 /* ---------- the book ---------- */
-const W={base:1100,grace:450,spring:380,sun:1,after:30000};
+const W={base:1100,grace:450,spring:380,sun:1,after:30000,fold:1500,zoomIn:1400};
 class Book{
  constructor(el,st){this.el=el;this.st=st;this.s=0;this.state='closed';this.busy=false;this.cur=null;this.gen=0;
   el.innerHTML='<div class="under"></div><div class="half l"></div><div class="half r"></div>';
@@ -485,7 +502,7 @@ book.onrender=()=>{const st=book.state,s=book.s,open=st==='open';
  if(atM){if(!S.atMaster)S.masterHeld++;S.seen=S.sawPool=false;if(S.dark||S.darkT)resetSun()}S.atMaster=atM;
  if(open&&s>=7&&S.sawPool&&!S.impatient&&S.round<5&&S.mode==='book')S.seen=true;
  look();pressSync()};
-function showPool(){book.render();S.darkShown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{stage.classList.add('moon');bookEl.querySelectorAll('.half.r .refl,.half.r .sheet').forEach(e=>e.classList.add('on'))}))}
+function showPool(){book.render();S.darkShown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{stage.classList.add('moon');bookEl.querySelectorAll('.half.r .pool,.half.r .sheet').forEach(e=>e.classList.add('on'))}))}
 
 /* ---------- holding, gripping, letting go ---------- */
 const C={space:false,grips:new Map(),drag:null,pend:null,H:0,regrip:false,flickT:0,graceT:0,lastG:false,lastH:false,letting:false,dogT:0,gripT0:0,exiting:false,stillT:0};
@@ -548,30 +565,33 @@ async function fall(){S.mode='void';look();pressSync();const g=book.gen,D=9000,s
 function dogUp(){if(S.mode==='void'){dog.style.transition='';dog.style.opacity=1;S.dogUp=true}}
 book.onthud=()=>wrap.animate([{transform:'translateY(0)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:190});
 
-/* round 4, the Escher loop: at the cave after the moon, a forward drag zooms into the book in the water, a backward
-   drag zooms out until the dark around the book is the page of a larger book. One level per drag, one continuous scale
-   about the fixed point where the nested book lands exactly on the real one. */
-async function escher(dir){book.busy=true;stage.classList.add('escing');const g=book.gen,D=1700,E='cubic-bezier(.45,0,.4,1)';
- const fix=()=>{const nb=bookEl.querySelector('.half.r .refl .nbook'),rf=bookEl.querySelector('.half.r .refl');if(!nb)return null;const R=bookEl.getBoundingClientRect(),M=nb.getBoundingClientRect(),k=M.width/R.width;
-  return{k,fx:(M.left-k*R.left)/(1-k),fy:(M.top-k*R.top)/(1-k),rf,veils:[...bookEl.querySelectorAll(':scope > .half > .paper > .veil')]}};
- const run=(f,a,b)=>{zoom.style.transformOrigin=`${f.fx}px ${f.fy}px`;const o={duration:D,easing:E,fill:'forwards'},sa=v=>v?`scale(${1/f.k})`:'scale(1)';
-  return Promise.all([zoom.animate([{transform:sa(a)},{transform:sa(b)}],o).finished,
-   ...f.veils.map(v=>v.animate([{opacity:a},{opacity:b}],o).finished),
-   f.rf.animate([{'--mx':a?'70%':'0%',opacity:a?1:.92},{'--mx':b?'70%':'0%',opacity:b?1:.92}],o).finished,...folds(f,b>a)])};
- /* the fold: going in, the right page of the book in the water lifts toward the viewer as it grows into the screen;
-    going out, the larger book's pages fold in from the screen edges and lie back down with the small book printed on them.
-    Every fold is flat at both ends, so the scale still lands exactly. */
- const folds=(f,inward)=>{const o={duration:D,easing:'ease-in-out'};
-  if(inward){const nr=f.rf.querySelector('.nbook .nh.r');if(!nr)return[];nr.style.transformOrigin='0 50%';
-   return[nr.animate([{transform:'perspective(900px) rotateY(0deg)'},{transform:'perspective(900px) rotateY(-42deg)',offset:.45},{transform:'perspective(900px) rotateY(0deg)'}],o).finished]}
-  return[[book.L,'100% 50%',34],[book.R,'0 50%',-34]].map(([h,org,a])=>{h.style.transformOrigin=org;
-   return h.animate([{transform:'translateZ(-3px) rotateY(0deg)'},{transform:`translateZ(-3px) rotateY(${a}deg)`,offset:.4},{transform:'translateZ(-3px) rotateY(0deg)'}],o).finished})};
- const clear=f=>{[zoom,f.rf,...f.veils,book.L,book.R].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));zoom.style.transformOrigin='';book.L.style.transformOrigin=book.R.style.transformOrigin=''};
- try{
-  if(dir>0){const f=fix();if(!f)throw 0;await run(f,0,1);if(g!==book.gen)return;S.lvl++;book.render();clear(f)}
-  else{S.lvl--;book.render();const f=fix();if(!f)throw 0;await run(f,1,0);if(g!==book.gen)return;clear(f)}
- }catch(_){if(g!==book.gen)return}
- stage.classList.remove('escing');book.busy=false;readout()}
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,df=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const d=df(t,x1,x2);if(Math.abs(d)<1e-6)break;t-=(f(t,x1,x2)-x)/d}return f(clamp(t,0,1),y1,y2)}}
+const easeZoom=bez(.55,0,.35,1),easeFold=bez(.45,.02,.25,1),VEIL=.26;
+const rafRun=(D,fn,g)=>new Promise(res=>{const t0=performance.now(),step=now=>{if(g!==book.gen)return res();const t=Math.min(1,(now-t0)/D);fn(t);if(t<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+async function escher(dir){
+ if(dir>0&&inDepth(0,poolGeo().L)<1)return;   /* the bottom: still dark water, nothing further in */
+ book.busy=true;const g=book.gen;
+ if(dir>0){/* forward: an exponential zoom about the fixed point of the map screen -> copy */
+  const cp=bookEl.querySelector('.half.r .pool .copy');
+  if(cp){const M=cp.getBoundingClientRect(),k=M.width/G.w,Fx=M.left/(1-k),Fy=M.top/(1-k),v=cp.querySelector(':scope > .scr > .eveil');zoom.style.transformOrigin='0 0';
+   await rafRun(W.zoomIn,t=>{const p=easeZoom(t),s=Math.pow(k,-p);zoom.style.transform=`translate(${(Fx*(1-s)).toFixed(3)}px,${(Fy*(1-s)).toFixed(3)}px) scale(${s.toFixed(6)})`;if(v)v.style.opacity=(VEIL*(1-p)).toFixed(4)},g);
+   if(g!==book.gen)return;S.lvl++;book.render();zoom.style.transform=zoom.style.transformOrigin=''}}
+ else{/* backward: the screen is a spread of a larger book; its left half turns over, left to right, about the centre.
+         Its front is this screen, its back is the larger book's page; underneath, the next level out sits still. */
+  const SW=G.w,SH=G.h,L=poolGeo().L,oldH=scr(0,true,L),newH=scr(-1,true,L),ov=document.createElement('div');ov.className='fzov';
+  ov.innerHTML=`<div class="fdim"></div><div class="fund">${newH}<div class="fush"></div></div><div class="ffold" style="perspective:${Math.max(1.25*SW,.9*SH)}px"><div class="fleaf">`+
+   `<div class="lf front"><div class="hs" style="width:${SW}px;height:${SH}px">${oldH}</div><div class="lshade"></div><div class="crease"></div></div>`+
+   `<div class="lf back"><div class="hs" style="left:${-SW/2}px;width:${SW}px;height:${SH}px">${newH}</div><div class="lshade"></div><div class="crease"></div></div></div></div>`;
+  stage.insertBefore(ov,$('#full'));const q=s=>ov.querySelector(s),leaf=q('.fleaf'),fsh=q('.front .lshade'),bsh=q('.back .lshade'),fcr=q('.front .crease'),bcr=q('.back .crease'),dimE=q('.fdim'),ush=q('.fush');
+  /* only light angle shading: the turning half never goes blank or dark */
+  await rafRun(W.fold,t=>{const e=easeFold(t),phi=180*e,sn=Math.sin(phi*Math.PI/180);
+   leaf.style.transform=`rotateY(${phi.toFixed(3)}deg)`;
+   fsh.style.opacity=(.3*Math.pow(clamp(phi/90,0,1),1.3)).toFixed(4);fcr.style.opacity=(phi<90?.8*sn:0).toFixed(4);
+   bsh.style.opacity=(.22*clamp((180-phi)/90,0,1)).toFixed(4);bcr.style.opacity=(phi>90?.8*sn:0).toFixed(4);
+   ush.style.opacity=(.12*clamp((180-phi)/150,0,1)).toFixed(4);dimE.style.opacity=(.18*clamp((phi-50)/110,0,1)).toFixed(4)},g);
+  if(g!==book.gen){ov.remove();return}S.lvl--;book.render();ov.remove()}
+ book.busy=false;readout()}
 
 /* round 3 to 4: the closed book is pushed off the desk, and later pulled back */
 const pushable=()=>S.mode==='book'&&S.round===3&&S.seen&&book.state==='closed'&&!S.away;
@@ -730,7 +750,7 @@ function barHTML(){let h='';
   h=`<span>◀</span><span>▶</span><b>${pg}</b><i>/ ${S.round>=3?1:N}</i><span>⤢</span><i>eBook Viewer</i>`}
  return h}
 function bar(){barEl.innerHTML=barHTML()}
-function look(){stage.className=`stage r${S.round} m-${S.mode}${S.darkShown?' moon':''}${book.busy&&stage.classList.contains('escing')?' escing':''}`;bar()}
+function look(){stage.className=`stage r${S.round} m-${S.mode}${S.darkShown?' moon':''}`;bar()}
 let lastT=0;
 function loop(now){const dt=lastT?Math.min(100,now-lastT):0;lastT=now;
  if(!S.dark&&book.state==='open'&&book.s===4&&(S.mode==='after'||S.mode==='book'&&grip())){
@@ -779,7 +799,7 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;
  G.w=w;G.h=h;
  /* after: at rest the two pages are the two halves of the screen; the type fits the shorter of width and height */
  if(S.mode==='after'){const d=afterDims(0);G.pw=d.pw;G.ph=d.ph;setDims(d);afterScale();return}
- const pw=deskPw(w,h),ph=Math.round(pw*1.42);G.pw=pw;G.ph=ph;stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',ph+'px');
+ const pw=deskPw(w,h),ph=Math.round(pw*1.42);G.pw=pw;G.ph=ph;stage.style.setProperty('--fe',Math.round(Math.min(w,h)*.035)+'px');stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',ph+'px');
  ['--fs','--off'].forEach(p=>stage.style.removeProperty(p))}
 
 const intro=$('#intro');
