@@ -831,7 +831,7 @@ gate.addEventListener('pointerdown',e=>{if(e.target===gate)gateClose()});
 gatepw.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();gateClose()}else if(e.key==='Enter'){e.preventDefault();$('#gateform').requestSubmit?$('#gateform').requestSubmit():$('#gateform').onsubmit(e)}});
 $('#lock').onclick=e=>{e.currentTarget.blur();setAuthor(false);dr.classList.remove('open')};
 {let lp=null;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.clientX<innerWidth-90||e.clientY>90||!gate.hidden)return;
-  const x=e.clientX,y=e.clientY,id=e.pointerId;clearTimeout(lp&&lp.t);lp={id,x,y,t:setTimeout(()=>{lp=null;openDrawer()},2000)}},true);
+  const x=e.clientX,y=e.clientY,id=e.pointerId;clearTimeout(lp&&lp.t);lp={id,x,y,t:setTimeout(()=>{lp=null;setAuthor(true);dr.classList.add('open');readout()},2000)}},true);
  const stop=e=>{if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}};
  addEventListener('pointerup',stop,true);addEventListener('pointercancel',stop,true);
  addEventListener('pointermove',e=>{if(lp&&lp.id===e.pointerId&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>14)stop(e)},true)}
