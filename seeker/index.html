@@ -268,7 +268,7 @@ const TEXT={
   3:'I counted in the cold before dawn. I lost count, and began again. I lost count, and began again. In time I reached a hundred.',
   4:POEM,
   5:'I read every riddle twice. On the last page it said: Find a master. So I headed into the mountains. At the gate I bowed three times. A boy struck a bell.',
-  6:'“Who are you?” the master asked.|“I counted a hundred breaths,” I said.|He poured tea, and said nothing for a long time.|“Wait for the moon in the cave below the falls.”',
+  6:'“Who are you?” the master asked.|I told him everything I had done to get there.|He poured tea, and said nothing for a long time.|“Wait for the moon in the cave below the falls.”',
   7:'I went down. The light left the cave. I sat by the pool and waited.',
   8:'The water was very still.',
   9:'The moon’s soft light spilled over the water. There was a face in it. It had cried, and asked, and counted, and climbed.',
@@ -358,7 +358,7 @@ const LANT=`<svg class="lant" viewBox="0 0 24 32" aria-hidden="true"><g fill="no
 const BARC=(()=>{const w=[1,2,1,1,3,1,2,1,1,2,2,1,1,3,1,1,2,1,3,1,1,2,1,1,2,3,1,1,2,1,1,1,3,2,1,1,2,1,1,2,1,3,1,1];let x=4,r='';w.forEach((v,i)=>{if(i%2===0)r+=`<rect x="${x}" y="3" width="${v*.9}" height="${i<3||i>w.length-4||i===22?27:24}"/>`;x+=v*.9});
  return `<svg class="barc" viewBox="0 0 ${Math.ceil(x+4)} 36" aria-hidden="true"><rect width="100%" height="100%" fill="#f4efe2"/><g fill="#1d1a16">${r}</g><text x="50%" y="34" text-anchor="middle" font-size="4.6" font-family="monospace" fill="#1d1a16">9 780000 000017</text></svg>`})();
 const PRINTING=['First printing','Second printing','Third printing','Fourth printing','Fifth printing'];
-const TITLE=(r,c)=>r<=1?`<div class="${c}t">THE SEEKER</div><div class="${c}s">a journey within</div><div class="${c}a">REN</div>`:r<=3?`<div class="${c}t">REN</div>`:r===4?(c==='c'?LANT:''):`<div class="${c}t">HOLD</div>`;
+const TITLE=(r,c)=>r<=1?`<div class="${c}t">THE SEEKER</div><div class="${c}s">a journey within</div><div class="${c}a">REN</div>`:r<=3?`<div class="${c}t">REN</div>`:r===4?(c==='c'?LANT:''):'';
 /* the endpaper facing the title page */
 const FLY=r=>r===3?'<div class="plate"><i>This book belongs to</i><span></span></div>':r===4?'<div class="foryou">For you.</div>':'';
 const pr=i=>S.lock&&S.lock.p.includes(i)?S.lock.r:S.round;
@@ -378,18 +378,21 @@ function scr(rel,top,budget){const g=poolGeo();
 function pool(rel,budget,on){const g=poolGeo(),n=inDepth(rel,budget);
  return `<div class="pool${on?' on':''}">`+
   (n>=1?`<div class="hollow" style="left:${g.x}px;top:${g.y}px;width:${g.k*g.W}px;height:${g.k*g.H}px"></div><div class="copy" style="width:${g.W}px;height:${g.H}px;transform:translate(${g.x}px,${g.y}px) scale(${g.k})">${scr(rel+1,false,budget-1)}</div>`:'')+`</div>`}
+/* the running head is the round's title; the page numbers lose their count as the book lets go */
+const HEAD=['THE SEEKER','THE SEEKER','REN','REN','',''];
+const PNUM=(r,i)=>r<=2?i:r===3?1:r===4?0:'';
 function page(i,side,d=0,cp=0,budget){const r=pr(i);
  if(i===N)return endp(side,S.round===5?'night':'');
  if(i===-1)return endp(side,'',FLY(r));
  if(i<0||i>N)return endp(side);
  if(i===0)return paper(side,`<div class="tp">${TITLE(r,'tp')}</div>${r<=4?`<div class="tpub">${r===4?LANT:''}<div>LANTERN PRESS</div><div class="tprn">${PRINTING[r]}</div></div>`:''}`,'','','title',0);
- const t=text(i,r,d);if(t===POEM)return paper(side,POEMHTML,r<=2?i:1,'','poem',i);let cls=i>=9&&r===5?'night':'',extra='';
+ const t=text(i,r,d);if(t===POEM)return paper(side,POEMHTML,PNUM(r,i),'','poem',i);let cls=i>=9&&r===5?'night':'',extra='';
  if(i===7||i===8)cls+=' dk p'+i;
  if(i===8&&r===4&&(cp||S.dark&&S.mode==='book'))extra+=pool(d,budget??poolGeo().L,cp||S.darkShown);
  if(t.length&&t.length<44&&i!==8)cls+=' mid';
  /* the long-text size, for the few pages that would otherwise run into the page number */
  if(t.length>230)cls+=' long';
- return paper(side,P(t),r<=2?i:1,r<=4?'THE SEEKER':'',cls,i,extra)}
+ return paper(side,P(t),PNUM(r,i),HEAD[r],cls,i,extra)}
 const story={page,
  cover:()=>`<div class="cover seek">${TITLE(S.coverR,'c')}</div>`,
  back:()=>`<div class="cover seek bk">${LANT}${BARC}</div>`,
@@ -755,8 +758,8 @@ addEventListener('blur',()=>{C.space=false;C.grips.clear();sync()});
 
 /* ---------- look, loop, chrome ---------- */
 function barHTML(){let h='';
- if(S.mode==='book'&&S.round<=4&&!S.away){const pg=S.round>=3?'1':book.state==='open'?(book.s?`${2*book.s-1}–${2*book.s}`:'title'):book.state==='closed'?'cover':'back';
-  h=`<span>◀</span><span>▶</span><b>${pg}</b><i>/ ${S.round>=3?1:N}</i><span>⤢</span><i>eBook Viewer</i>`}
+ if(S.mode==='book'&&S.round<=4&&!S.away){const pg=S.round===4?'0':S.round===3?'1':book.state==='open'?(book.s?`${2*book.s-1}–${2*book.s}`:'title'):book.state==='closed'?'cover':'back';
+  h=`<span>◀</span><span>▶</span><b>${pg}</b><i>/ ${S.round===4?0:S.round===3?1:N}</i><span>⤢</span><i>eBook Viewer</i>`}
  return h}
 function bar(){barEl.innerHTML=barHTML()}
 function look(){stage.className=`stage r${S.round} m-${S.mode}${S.darkShown?' moon':''}${S.black?' blackroom':''}`;bar()}
