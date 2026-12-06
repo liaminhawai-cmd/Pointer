@@ -99,9 +99,6 @@ button:hover{border-color:#6a5f52}
 /* round 4, the Escher loop: a moonlit pool on p8 holding the whole screen again, in a dark hollow */
 .pool{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;pointer-events:none}.pool.on{opacity:1}
 .nested .pool{transition:none}
-.water{position:absolute;background:radial-gradient(closest-side,#0b0a0b 0,#0d1219 52%,#16202f 74%,#28354a 87%,#3d4b60 93%,rgba(96,108,128,.5) 96%,rgba(150,160,175,.18) 98.5%,rgba(200,200,200,0) 100%)}
-.water::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 66% 10%,rgba(160,180,210,.22),transparent 70%)}
-.water::after{content:"";position:absolute;left:52%;top:9%;width:30%;height:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(232,240,255,.55),transparent)}
 .hollow{position:absolute;background:#0b0908;box-shadow:0 0 calc(var(--pw) * .05) calc(var(--pw) * .02) #0b0908}
 .copy{position:absolute;left:0;top:0;transform-origin:0 0}
 .scr{position:absolute;left:0;top:0;overflow:hidden;background:#0b0908}
@@ -113,6 +110,8 @@ button:hover{border-color:#6a5f52}
  background:linear-gradient(90deg,#0b0908,rgba(11,9,8,0)) left top / var(--fe) 100% no-repeat,linear-gradient(270deg,#0b0908,rgba(11,9,8,0)) right top / var(--fe) 100% no-repeat,
   linear-gradient(180deg,#0b0908,rgba(11,9,8,0)) left top / 100% var(--fe) no-repeat,linear-gradient(0deg,#0b0908,rgba(11,9,8,0)) left bottom / 100% var(--fe) no-repeat}
 .stage.r4.m-book .melt{display:block}
+/* after the slide-off the room stays jet black (copies in the R4 loop too) until After mode or a restart */
+.stage.blackroom .desk,.stage.blackroom .alive{opacity:0!important}
 /* the fold overlay: the left half of the screen turns over about the centre line */
 .fzov{position:absolute;inset:0;z-index:7;pointer-events:none}
 .fdim{position:absolute;left:50%;top:0;width:50%;height:100%;background:#000;opacity:0}
@@ -173,17 +172,6 @@ button:hover{border-color:#6a5f52}
 .dr ul{padding-left:18px;color:#c8bfb1;font-size:13px;margin:0}
 .dr li{margin-bottom:6px}
 .drhead{display:flex;gap:8px;align-items:center}.drhead h2{flex:1}
-#mapb{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:15;width:40px;height:40px;min-height:0;padding:0;font-size:18px;line-height:1;opacity:.28;background:rgba(0,0,0,.25);transition:opacity .3s}
-#mapb:hover,#mapb:focus-visible{opacity:1}
-/* the story map is for the author: hidden until unlocked */
-#mapb{display:none}html.author #mapb{display:block}
-#gate{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:24px 16px}
-#gate[hidden]{display:none}
-.gbox{display:grid;gap:12px;justify-items:center;width:min(320px,100%);background:#1b1714;border:1px solid #5a5248;border-radius:12px;padding:22px 22px 18px;box-shadow:0 18px 60px rgba(0,0,0,.7)}
-#gatet{font:600 22px "EB Garamond",Georgia,serif;color:#e7dccb;letter-spacing:.06em}
-#gatepw{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;color:#e7dccb;background:#120f0d;border:1px solid #6d655a;border-radius:8px;padding:9px 12px;width:100%;outline:none;text-align:center;letter-spacing:.15em}
-#gatepw:focus{border-color:#c9a45c;box-shadow:0 0 0 3px rgba(201,164,92,.25)}
-.ghint{font-size:12.5px;color:#8e867a}
 #intro{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));cursor:pointer;transition:opacity .9s;touch-action:manipulation}
 #intro.gone{opacity:0;pointer-events:none}
 #intro .in{max-width:30em;font:clamp(17px,2.3vw,22px)/1.5 "EB Garamond",Georgia,serif;color:#cfc6b8;text-align:center}
@@ -207,8 +195,6 @@ button:hover{border-color:#6a5f52}
   <div class="dogear" id="dog"></div>
   <div class="dip" id="dip"></div>
 </main>
-<button id="mapb" aria-label="Story map">≡</button>
-<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gatet"><form id="gateform" class="gbox" autocomplete="off"><div id="gatet">Author</div><input id="gatepw" type="password" autocomplete="off" spellcheck="false" placeholder="password" aria-label="Author password"><div class="ghint">Enter to open · Esc to cancel</div></form></div>
 <div id="intro" role="button" tabindex="0"><div class="in" id="introtext"></div></div>
 <aside class="dr" id="dr" aria-label="Story map">
   <div class="drhead"><h2>Story map</h2><button id="restart">Restart</button><button id="lock">Lock</button><button id="drx">Close</button></div>
@@ -230,7 +216,7 @@ button:hover{border-color:#6a5f52}
     <li>Sundown: at the cave spread, while you hold, after a moment both pages slowly take on a faint blue dusk. When the wait is over a faint moonlight rises on the right page. The next spread says what was seen by moonlight. Go on before the moon and the answer is “Pebbles”; turn back one spread and wait.</li>
     <li>A round is seen when you waited for dark at the cave this round and then reached the last spreads. After that, getting back to the beginning (spread 0 or 1, or the front cover) starts the next round; every page changes then, never the ones you are looking at.</li>
     <li>Round 2, the story: the book Ren wrote. The pool shows nothing. The master tells him to put it down.</li>
-    <li>Round 4, the Escher loop: at the cave after the moon (until the hut has been seen), a forward drag zooms into the book in the water and a backward drag zooms out until the dark is the page of a larger book; neither turns a page. The way on is letting go: in round 4 that turns exactly one page forward, slowly, and gripping again catches it. Reaching spread 7 counts as seen; going on to the last spread, where the master comes in from the garden, cancels it and round 4 must be done again.</li>
+    <li>Round 4, the Escher loop: the cave darkens as usual, with no pool drawn. At moonrise round 4 counts as seen, and a forward drag zooms into the blank paper while a backward drag folds out into a larger book. Letting go for about 1.5 s turns one page forward, slowly, and gripping again catches it; the flop stops at s7. Turning back to the beginning from any spread after moonrise starts round 5, but reaching the master at p15 undoes the moonrise: the cave must be done again.</li>
     <li>Round 3 needs no holding: letting go does nothing and turned pages stay. Close it with a backward drag at the title spread.</li>
     <li>Round 3 to 4: the beginning is not enough. Close the book and drag it further to the right: it slides gently off the side of the table. Wait at the empty table, then drag to the left to slide it back on.</li>
     <li>Round 5 does not advance; going back loops it. Let go at the end and the book falls, open as it is, into the void. After 11 s a corner of the dark lifts; fold it over.</li>
@@ -253,7 +239,7 @@ document.documentElement.style.setProperty('--dust',tex(256,70,.01,255));
 
 /* ---------- the story ---------- */
 const N=16,SUN=[8,10,12,13,15,18];
-const S={prevS:-1,descend:false,lvl:0,fruitions:0,masterHeld:0,atMaster:false,fruitDone:false,shrink:0,mode:'book',round:0,coverR:0,seen:false,sawPool:false,darkT:0,dark:false,darkShown:false,impatient:false,depth:0,dogUp:false,lock:null,away:false,awayT:0};
+const S={masterHeld:0,atMaster:false,prevS:-1,descend:false,lvl:0,fruitions:0,fruitDone:false,shrink:0,mode:'book',round:0,coverR:0,seen:false,sawPool:false,darkT:0,dark:false,darkShown:false,impatient:false,depth:0,dogUp:false,lock:null,away:false,awayT:0};
 const G={w:0,h:0,pw:0,ph:0};
 /* ---------- the text (v11) ----------
    One entry per page, p1 to p15; pages left out are blank but numbered. '|' is a paragraph break.
@@ -307,19 +293,19 @@ const TEXT={
   13:'Ren put the book down.',
   14:'“Now who are you?”'},
  r3:{
-  1:'This is a boy who knew he was a page.',
-  2:'He counted his breaths, as his book told him. He lost count and began again. Winters passed in a line.',
-  3:'He climbed into the mountains and found a master.',
-  4:'At the gate he bowed three times, and was given tea.',
-  5:'“I want to know what I am,” he said.',
-  6:'“Wait for the moon in the cave below the falls,” said the master.',
-  7:'He went down. The light left the cave.',
-  8:'The water was very still.|This is the fourth time you have read this book.',
-  9:'When the moon came, he looked into the water and saw a page, white, with marks on it.',
-  10:'He climbed back up by moonlight.',
-  11:'“I am the page,” he said.',
-  12:'The master bowed to him, and to the page.',
-  13:'“What was there before the page?” said the master.'},
+  1:'You are not the story printed on this page. You are the page.',
+  2:'A boy counts his breaths. He loses count and begins again. You lose nothing.',
+  3:'He climbs a mountain. You do not move.',
+  4:'At the gate he bows three times and is given tea.',
+  5:'“I want to know what I am,” he says.',
+  6:'“Wait for the moon in the cave below the falls,” says the master.',
+  7:'He goes down. The light leaves the cave.',
+  8:'The water is very still.',
+  9:'When the moon comes, he looks into the water and sees a page, white, with marks on it.',
+  10:'He climbs back up by moonlight.',
+  11:'“I am the page,” he says.',
+  12:'The master bows to him, and to you.',
+  13:'“What was there before the page?”'},
  r4:{
   1:'Out of nothing, a village. Out of the village, a boy. Out of the boy, a question.',
   2:'A book is opened. Breaths are counted.',
@@ -332,9 +318,7 @@ const TEXT={
   9:'Moon on the water. Looking, and nothing looked at.',
   10:'A climb, by moonlight.',
   11:'The hut is empty. The tea is cold.',
-  12:'“Out of nothing,” is said.',
-  13:'Out of nothing, a village.',
-  15:'Then the master comes in from the garden.|“You came a long way to wait for me,” he says. “Where did you come from?”'},
+  15:'Then the master comes in from the garden.|“You came a long way to look for me,” he says. “You don’t need me any more.”'},
  /* round 4, p8 in the Escher loop: out levels and in levels */
  r4p8:{out:'Around the water, a page. Around the page, the dark.',in:'Blank paper.'},
  r5:{
@@ -344,7 +328,7 @@ const TEXT={
   7:'Sundown.',
   9:'Moon on the water.',
     11:'The master came down with two beers and sat by the pool.',
-  13:'Holding on.'},
+  13:'“Still holding on?” said the master.'},
  /* after: p1 to p8 are round 0's; from p9 the book is simply told */
  after:{
   9:'As the sky darkened, the moon came out over the falls. In the water was a face.',
@@ -392,7 +376,7 @@ function scr(rel,top,budget){const g=poolGeo();
   `<div class="cbook" style="width:${2*g.pw}px;height:${g.ph}px;margin:${-g.ph/2-16}px 0 0 ${-g.pw}px"><div class="under"></div><div class="nh l">${page(7,'lp',rel,1)}</div><div class="nh r">${page(8,'rp',rel,1,budget)}</div></div>`+
   `<div class="bar">${barHTML()}</div><div class="melt"></div>${top?'':'<div class="eveil"></div>'}</div>`}
 function pool(rel,budget,on){const g=poolGeo(),n=inDepth(rel,budget);
- return `<div class="pool${on?' on':''}"><div class="water" style="left:${g.wx}px;top:${g.wy}px;width:${g.ww}px;height:${g.wh}px"></div>`+
+ return `<div class="pool${on?' on':''}">`+
   (n>=1?`<div class="hollow" style="left:${g.x}px;top:${g.y}px;width:${g.k*g.W}px;height:${g.k*g.H}px"></div><div class="copy" style="width:${g.W}px;height:${g.H}px;transform:translate(${g.x}px,${g.y}px) scale(${g.k})">${scr(rel+1,false,budget-1)}</div>`:'')+`</div>`}
 function page(i,side,d=0,cp=0,budget){const r=pr(i);
  if(i===N)return endp(side,S.round===5?'night':'');
@@ -498,6 +482,7 @@ book.onrender=()=>{const st=book.state,s=book.s,open=st==='open';
  if((!open||s<4)&&(S.darkT||S.dark))resetSun();
  if(st!=='closed')S.coverR=S.round;
  /* round 4: going on to the master (p15) means holding on to him; the round has to be done again */
+ /* round 4: the master is still a trap: reaching p15 undoes the moonrise; the cave has to be done again */
  const atM=S.mode==='book'&&S.round===4&&open&&s===8&&!S.impatient;
  if(atM){if(!S.atMaster)S.masterHeld++;S.seen=S.sawPool=false;if(S.dark||S.darkT)resetSun()}S.atMaster=atM;
  if(open&&s>=7&&S.sawPool&&!S.impatient&&S.round<5&&S.mode==='book')S.seen=true;
@@ -510,7 +495,7 @@ const grip=()=>C.space||C.grips.size>0;
 const holding=()=>grip()||!!C.drag;
 function sync(){if(!S.started)return;const g=grip(),h=holding();
  if(g&&!C.lastG){C.gripT0=performance.now();gripRise()}if(!g)C.gripT0=0;C.lastG=g;
- if(!h&&C.lastH){clearTimeout(C.graceT);C.graceT=setTimeout(letGo,W.grace)}
+ if(!h&&C.lastH){clearTimeout(C.graceT);C.graceT=setTimeout(letGo,S.mode==='book'&&S.round===4?1500:W.grace)}
  if(h&&!C.lastH)clearTimeout(C.graceT);
  C.lastH=h;pressSync();readout()}
 function gripRise(){if(S.mode!=='book'||S.away)return;
@@ -598,7 +583,7 @@ async function escher(dir){
    ush.style.opacity=(.12*clamp((180-phi)/150,0,1)).toFixed(4);dimE.style.opacity=(.18*clamp((phi-50)/110,0,1)).toFixed(4)},g);
   if(g!==book.gen){ov.remove();return}S.lvl--;book.render();ov.remove()}
  if(g!==book.gen)return;book.busy=false;readout()}
-/* inward: a smooth zoom into the blank paper between the line on p8 and the pool, until paper fills the screen;
+/* inward: a smooth zoom into the blank paper between the line on p8 and the page number, until paper fills the screen;
    each further step goes on into the grain. Backward from there zooms straight back out to the page. */
 const Z={s:1,tx:0,ty:0};
 const zset=(s,tx,ty)=>{zoom.style.transformOrigin='0 0';zoom.style.transform=`translate(${tx.toFixed(3)}px,${ty.toFixed(3)}px) scale(${s.toFixed(6)})`};
@@ -609,7 +594,7 @@ async function zoomTo(s1,tx1,ty1,g){const s0=Z.s;
  await rafRun(W.zoomIn,t=>{const p=easeZoom(t),q=Math.pow(r,p);zset(s0*q,Fx+(T0.tx-Fx)*q,Fy+(T0.ty-Fy)*q)},g);
  if(g!==book.gen)return;Z.s=s1;Z.tx=tx1;Z.ty=ty1;zset(s1,tx1,ty1)}
 async function blankIn(g){const C={x:G.w/2,y:G.h/2};
- if(S.lvl===0){const pg=bookEl.querySelector('.half.r .paper'),pr=pg.getBoundingClientRect(),tx=pg.querySelector('.txt').getBoundingClientRect(),wt=pg.querySelector('.water').getBoundingClientRect(),
+ if(S.lvl===0){const pg=bookEl.querySelector('.half.r .paper'),pr=pg.getBoundingClientRect(),tx=pg.querySelector('.txt').getBoundingClientRect(),wt=pg.querySelector('.num').getBoundingClientRect(),
    top=tx.bottom+(wt.top-tx.bottom)*.12,bot=wt.top-(wt.top-tx.bottom)*.12,P={x:pr.left+pr.width/2,y:(top+bot)/2},s1=Math.max(G.h/(bot-top),G.w/(pr.width*.8));
   await zoomTo(s1,C.x-P.x*s1,C.y-P.y*s1,g)}
  else{const k=2.5;await zoomTo(Z.s*k,C.x-(C.x-Z.tx)*k,C.y-(C.y-Z.ty)*k,g)}
@@ -623,8 +608,8 @@ async function pushOff(x0=0){if(S.away||S.mode!=='book')return;book.busy=true;co
  document.querySelectorAll('#zoom > .desk, #zoom > .alive').forEach(e=>{e.style.transition='opacity 3s ease-in';e.style.opacity='0'});
  const a=wrap.animate([{transform:`translateX(${x0}px) rotateZ(${(x0*.002).toFixed(2)}deg)`},{transform:OFF()}],{duration:3000,easing:'cubic-bezier(.45,.05,.4,1)',fill:'forwards'});
  try{await a.finished}catch(_){return}if(g!==book.gen)return;
- wrap.style.visibility='hidden';wrap.style.transform='';a.cancel();S.away=true;S.awayT=performance.now();book.busy=false;look();pressSync();readout()}
-async function comeBack(){if(!S.away)return;S.away=false;document.querySelectorAll('#zoom > .desk, #zoom > .alive').forEach(e=>{e.style.transition='opacity 2s ease-out';e.style.opacity=''});advance(true);book.state='closed';book.s=0;C.H=0;S.coverR=S.round;book.render();book.busy=true;wrap.style.visibility='';const g=book.gen;
+ wrap.style.visibility='hidden';wrap.style.transform='';a.cancel();S.away=true;S.black=true;S.awayT=performance.now();book.busy=false;look();pressSync();readout()}
+async function comeBack(){if(!S.away)return;S.away=false;advance(true);book.state='closed';book.s=0;C.H=0;S.coverR=S.round;book.render();book.busy=true;wrap.style.visibility='';const g=book.gen;
  const a=wrap.animate([{transform:OFF()},{transform:'none'}],{duration:2000,easing:'cubic-bezier(.25,.6,.3,1)'});
  try{await a.finished}catch(_){return}if(g!==book.gen)return;book.busy=false;readout()}
 
@@ -763,7 +748,7 @@ function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend
  sync()}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(!gate.hidden){if(e.key==='Escape')gateClose();return}if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
  if(e.code!=='Space'){if(e.key&&e.key.length===1){KB=(KB+e.key.toLowerCase()).slice(-3);if(KB==='ren'){KB='';setAuthor(true);dr.classList.toggle('open');readout()}}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
 addEventListener('keyup',e=>{if(e.code!=='Space')return;e.preventDefault();C.space=false;sync()});
 addEventListener('blur',()=>{C.space=false;C.grips.clear();sync()});
@@ -774,11 +759,11 @@ function barHTML(){let h='';
   h=`<span>◀</span><span>▶</span><b>${pg}</b><i>/ ${S.round>=3?1:N}</i><span>⤢</span><i>eBook Viewer</i>`}
  return h}
 function bar(){barEl.innerHTML=barHTML()}
-function look(){stage.className=`stage r${S.round} m-${S.mode}${S.darkShown?' moon':''}`;bar()}
+function look(){stage.className=`stage r${S.round} m-${S.mode}${S.darkShown?' moon':''}${S.black?' blackroom':''}`;bar()}
 let lastT=0;
 function loop(now){const dt=lastT?Math.min(100,now-lastT):0;lastT=now;
  if(!S.dark&&book.state==='open'&&book.s===4&&(S.mode==='after'||S.mode==='book'&&(grip()||S.round===3))){
-  S.darkT+=dt;const thr=SUN[S.round]*W.sun*1000,D=Math.min(2000,thr*.2);setDark(clamp((S.darkT-D)/(thr-D),0,1));if(S.darkT>=thr){S.dark=true;if(S.mode==='book')S.sawPool=true;readout()}}
+  S.darkT+=dt;const thr=SUN[S.round]*W.sun*1000,D=Math.min(2000,thr*.2);setDark(clamp((S.darkT-D)/(thr-D),0,1));if(S.darkT>=thr){S.dark=true;if(S.mode==='book'){S.sawPool=true;if(S.round===4)S.seen=true}readout()}}
  if(S.dark&&!S.darkShown&&book.state==='open'&&book.s===4&&!book.busy)showPool();
  if(S.mode==='book'&&!S.fruitDone&&book.state==='open'&&book.s===2&&grip()&&!C.drag&&!book.busy){C.stillT+=dt;if(C.stillT>=25000*W.sun)fruition()}else C.stillT=0;
  pressFrame(dt);
@@ -791,8 +776,8 @@ function fruition(){S.fruitDone=true;S.fruitions++;C.stillT=0;dip.getAnimations(
 const ROWS=[['0 Ren','The name. A face in the water. “What were you before you had one?”'],
  ['1 I','The doer, in the first person. Everything I did. “Who counts?”'],
  ['2 The story','The story Ren wrote down, told as a tale. The master: “Then put it down.” The pool shows nothing.'],
- ['3 The paper','A boy who knew he was a page; the book tells you it has been read four times. Afterwards close the book and slide it off the table to the side, wait, and slide it back.'],
- ['4 Emptiness','The Escher loop: at the cave, drags zoom in and out. Let go to move on, one slow page at a time. Go on to the last page and the master comes in, and round 4 starts over.'],
+ ['3 The paper','You are the page (second person). Nothing needs holding. Afterwards close it at the title spread: it slides off the table and the room goes black.'],
+ ['4 Emptiness','No person. The Escher loop at the cave: forward into blank paper, backward out into a larger book. Moonrise counts as seen. Let go (about 1.5 s) to move on, one slow page at a time; turn back to the beginning to go on. Reaching the master at p15 undoes it.'],
  ['5 Hold','Almost no words. Let go at the end and the book falls away, open.'],
  ['Void','Nothing. After 11 s a corner of the dark lifts. Drag it.'],
  ['After','The same book, simply told: Ren looks, understands, thanks the master and goes home. Full screen, nothing needs holding.']];
@@ -805,7 +790,7 @@ function hardReset(){clearTimeout(C.flickT);clearTimeout(C.graceT);clearTimeout(
  [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';wrap.classList.remove('over');Z.s=1;Z.tx=Z.ty=0;zoom.style.transform='';zoom.style.transformOrigin='';backEl.innerHTML='';
  document.querySelectorAll('.bgleaf,.fullleaf').forEach(x=>x.remove());bgl=null;fl=null;wrap.style.opacity='';book.L.style.transform='';book.L.style.opacity='';book.R.style.opacity='';book.L.style.filter='';book.R.style.filter='';['efore','espine'].forEach(x=>$('#'+x).style.opacity='');
  dog.style.transition='none';dog.style.opacity=0;if(C.pend)clearTimeout(C.pend.t);Pz.amt=0;Pz.held=false;Pz.key='';PZ.forEach(P=>P.el.classList.remove('on'));
- ['--off','--fs'].forEach(p=>stage.style.removeProperty(p));deskEl.style.opacity='';
+ ['--off','--fs'].forEach(p=>stage.style.removeProperty(p));deskEl.style.opacity='';S.black=false;document.querySelectorAll('#zoom > .desk, #zoom > .alive').forEach(e=>{e.style.transition='';e.style.opacity=''});
  Object.assign(S,{fruitDone:false,seen:false,sawPool:false,impatient:false,depth:0,dogUp:false,lock:null,away:false});resetSun();C.drag=null;C.pend=null;C.letting=false;C.regrip=false;C.exiting=false}
 function jump(k){
  if(k===7){enterAfter();look();readout();return}
@@ -816,21 +801,15 @@ function jump(k){
 $('#stgs').innerHTML=ROWS.map(([n,t],i)=>`<div class="stg"><div><b>${n}</b><span>${t}</span></div><button data-j="${i}">Jump</button></div>`).join('');
 $('#stgs').onclick=e=>{const b=e.target.closest('button');if(b){b.blur();jump(+b.dataset.j)}};
 $('#restart').onclick=e=>{e.currentTarget.blur();jump(0)};
-$('#mapb').onclick=e=>{e.currentTarget.blur();openDrawer()};
-/* a casual gate, not security: M, or a 2 s long press in the top-right corner on touch, asks for the word */
-const gate=$('#gate'),gatepw=$('#gatepw'),AUTH='seekerAuthor';
+/* a casual gate, not security: typing the word, or a 2 s long press in the top-right corner on touch */
+const AUTH='seekerAuthor';
 const isAuthor=()=>{try{return localStorage.getItem(AUTH)==='1'}catch(_){return false}};
 function setAuthor(on){try{if(on)localStorage.setItem(AUTH,'1');else localStorage.removeItem(AUTH)}catch(_){}document.documentElement.classList.toggle('author',on)}
 document.documentElement.classList.toggle('author',isAuthor());
 let KB='';
-function openDrawer(){if(!document.documentElement.classList.contains('author')){gateOpen();return}dr.classList.toggle('open');readout()}
-function gateOpen(){C.space=false;C.grips.clear();sync();gatepw.value='';gate.hidden=false;gatepw.focus()}
-function gateClose(){gate.hidden=true;gatepw.blur()}
-$('#gateform').onsubmit=e=>{e.preventDefault();const ok=gatepw.value.trim().toLowerCase()==='ren';gateClose();if(ok){setAuthor(true);dr.classList.add('open');readout()}};
-gate.addEventListener('pointerdown',e=>{if(e.target===gate)gateClose()});
-gatepw.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();gateClose()}else if(e.key==='Enter'){e.preventDefault();$('#gateform').requestSubmit?$('#gateform').requestSubmit():$('#gateform').onsubmit(e)}});
+function openDrawer(){dr.classList.toggle('open');readout()}
 $('#lock').onclick=e=>{e.currentTarget.blur();setAuthor(false);dr.classList.remove('open')};
-{let lp=null;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.clientX<innerWidth-90||e.clientY>90||!gate.hidden)return;
+{let lp=null;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.clientX<innerWidth-90||e.clientY>90)return;
   const x=e.clientX,y=e.clientY,id=e.pointerId;clearTimeout(lp&&lp.t);lp={id,x,y,t:setTimeout(()=>{lp=null;setAuthor(true);dr.classList.add('open');readout()},2000)}},true);
  const stop=e=>{if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}};
  addEventListener('pointerup',stop,true);addEventListener('pointercancel',stop,true);
