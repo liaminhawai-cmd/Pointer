@@ -179,6 +179,14 @@ button:hover{border-color:#6a5f52}
 .drhead{display:flex;gap:8px;align-items:center}.drhead h2{flex:1}
 #mapb{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:15;width:40px;height:40px;min-height:0;padding:0;font-size:18px;line-height:1;opacity:.28;background:rgba(0,0,0,.25);transition:opacity .3s}
 #mapb:hover,#mapb:focus-visible{opacity:1}
+/* the story map is for the author: hidden until unlocked */
+#mapb{display:none}html.author #mapb{display:block}
+#gate{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.94);display:grid;place-items:center;padding:24px 16px}
+#gate[hidden]{display:none}
+#gate form{display:grid;gap:14px;justify-items:center;font:clamp(17px,2.3vw,22px)/1.5 "EB Garamond",Georgia,serif;color:#cfc6b8}
+#gate label{letter-spacing:.14em;font-size:.72em;color:#a79e91}
+#gate input{font:inherit;font-size:1.1em;color:#e7dccb;background:transparent;border:0;border-bottom:1px solid #6d655a;text-align:center;width:min(12em,70vw);padding:4px 0;outline:none;letter-spacing:.2em}
+#gate input:focus{border-bottom-color:#c9a45c}
 #intro{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));cursor:pointer;transition:opacity .9s;touch-action:manipulation}
 #intro.gone{opacity:0;pointer-events:none}
 #intro .in{max-width:30em;font:clamp(17px,2.3vw,22px)/1.5 "EB Garamond",Georgia,serif;color:#cfc6b8;text-align:center}
@@ -203,17 +211,19 @@ button:hover{border-color:#6a5f52}
   <div class="dip" id="dip"></div>
 </main>
 <button id="mapb" aria-label="Story map">≡</button>
+<div id="gate" hidden><form id="gateform" autocomplete="off"><label for="gatepw">AUTHOR</label><input id="gatepw" type="password" autocomplete="off" spellcheck="false" aria-label="Author password"></form></div>
 <div id="intro" role="button" tabindex="0"><div class="in" id="introtext"></div></div>
 <aside class="dr" id="dr" aria-label="Story map">
-  <div class="drhead"><h2>Story map</h2><button id="restart">Restart</button><button id="drx">Close</button></div>
+  <div class="drhead"><h2>Story map</h2><button id="restart">Restart</button><button id="lock">Lock</button><button id="drx">Close</button></div>
   <p class="note">One book, read six times. Each Jump leaves the book closed on its front cover.</p>
   <div id="stgs"></div>
   <pre id="ro"></pre>
   <h3>Tuning</h3>
-  <label>Book weight (how slowly a full fall takes off): <span id="wbv"></span><input type="range" id="wb" min="400" max="2400" step="50"></label>
-  <label>Grace before falling: <span id="wgv"></span><input type="range" id="wg" min="150" max="1500" step="50"></label>
-  <label>Spring-back delay (window to regrip): <span id="wsv"></span><input type="range" id="ws" min="150" max="1200" step="50"></label>
-  <label>Sundown speed (multiplies the wait at the cave): <span id="wnv"></span><input type="range" id="wn" min="0.1" max="2" step="0.1"></label>
+  <label>Shutting speed: how slowly the pages riffle shut when you let go (lower is faster): <span id="wbv"></span><input type="range" id="wb" min="150" max="3000" step="50"></label>
+  <label>Grace: how long after letting go before the book starts to shut: <span id="wgv"></span><input type="range" id="wg" min="0" max="3000" step="50"></label>
+  <label>Spring-back delay: how long a turned page waits for a regrip before it flips back: <span id="wsv"></span><input type="range" id="ws" min="50" max="3000" step="50"></label>
+  <label>Moonrise wait at the cave (multiplies 8 to 18 s): <span id="wnv"></span><input type="range" id="wn" min="0.05" max="3" step="0.05"></label>
+  <label>Final fall speed (1× is about 5 s): <span id="wfv"></span><input type="range" id="wf" min="0.4" max="2" step="0.1"></label>
   <h3>Rules</h3>
   <ul>
     <li>Holding is Space, or a finger or mouse button resting still on the stage. Dragging a page counts as holding that page. Both open pages dimple softly under the grip, the held one deeper, a little more each round.</li>
@@ -335,7 +345,7 @@ const TEXT={
   13:'Out of nothing, a village.',
   15:'Then the master comes in from the garden.|“You came a long way to wait for me,” he says. “Where did you come from?”'},
  /* round 4, p8 in the Escher loop: out levels and in levels */
- r4p8:{out:'Around the water, a page. Around the page, the dark.',in:'In the water, a book. In the book, the water.'},
+ r4p8:{out:'Around the water, a page. Around the page, the dark.',in:'Blank paper.'},
  r5:{
   1:'Nothing was missing.',
   5:'The television was on. The master had a beer.',
@@ -382,10 +392,10 @@ const pr=i=>S.lock&&S.lock.p.includes(i)?S.lock.r:S.round;
    forward zooms exponentially into the whole screen held in the pool; backward turns the left half of the
    screen over about the centre line, so the screen becomes a spread of a larger book and lands on the next
    level out. Inward depth is finite (the bottom is absolute level 3, an empty pool); outward is endless. */
-const INNER=3;
 function poolGeo(){const W=G.w,H=G.h,pw=G.pw,ph=G.ph,wx=pw*.04,wy=ph*.37,ww=pw*.92,wh=ph*.53,k=.8/Math.hypot(W/ww,H/wh);
  let L=1;while(Math.pow(k,L)*Math.max(W,H)>.6&&L<8)L++;return{W,H,pw,ph,wx,wy,ww,wh,k,x:wx+(ww-k*W)/2,y:wy+(wh-k*H)/2,L}}
-const inDepth=(rel,budget)=>Math.max(0,Math.min(INNER-(S.lvl+rel),budget));
+/* inward is blank paper; the nesting only exists outward: a screen at level -n holds n screens in its pool */
+const inDepth=(rel,budget)=>Math.max(0,Math.min(-(S.lvl+rel),budget));
 /* one whole screen: desk, the dark, the book at the cave, its pool, the toolbar */
 function scr(rel,top,budget){const g=poolGeo();
  return `<div class="scr${top?'':' nested'}" style="width:${g.W}px;height:${g.H}px"><div class="desk"></div><div class="alive"></div>`+
@@ -411,7 +421,7 @@ const story={page,
  canClose:()=>S.mode==='book'};
 
 /* ---------- the book ---------- */
-const W={base:1100,grace:450,spring:380,sun:1,after:30000,fold:1500,zoomIn:1400};
+const W={base:1100,grace:450,spring:380,sun:1,fallSpeed:1,after:30000,fold:1500,zoomIn:1400};
 class Book{
  constructor(el,st){this.el=el;this.st=st;this.s=0;this.state='closed';this.busy=false;this.cur=null;this.gen=0;
   el.innerHTML='<div class="under"></div><div class="half l"></div><div class="half r"></div>';
@@ -451,13 +461,13 @@ class Book{
   this.busy=true;this.onstart&&this.onstart(dir,this.s,target);
   if(dir<0){if(close)this.L.classList.add('hidden');else this.L.innerHTML=this.pg(2*target-1,'lp')}
   else{if(close)this.R.classList.add('hidden');else this.R.innerHTML=this.pg(2*target,'rp')}
-  const base=o.base||W.base,b=340+(base-340)*clamp((n-1)/5,0,1);
+  const base=o.base||W.base,b=base*(.45+.55*clamp((n-1)/5,0,1));
   const from=dir<0?-180:0,to=dir<0?0:-180,ease=o.ease||'cubic-bezier(.55,0,.85,.45)';
   const zk=k=>dir<0?-1.5+k*3/n:1.5-k*3/n,items=[];
   js.forEach((j,k)=>items.push({d:this.mk(this.pg(2*j,'rp'),this.pg(2*j+1,'lp'),from,zk(k)),z:zk(k)}));
   if(close){const k=js.length;items.push({d:dir<0?this.mk(this.st.cover(),this.pg(-1,'lp'),from,zk(k)):this.mk(this.pg(N,'rp'),this.st.back(),from,zk(k)),z:zk(k)})}
   this.onprep&&this.onprep(dir);
-  let t=0;items.forEach((it,k)=>{const dur=o.dur||(n===1?Math.min(b,420):Math.max(140,b*Math.pow(.7,k)));it.from=from;it.to=to;it.a=this.spin(it.d,from,to,dur,ease,t,it.z);t+=dur*.4});
+  let t=0;items.forEach((it,k)=>{const dur=o.dur||(n===1?b:Math.max(140,b*Math.pow(.7,k)));it.from=from;it.to=to;it.a=this.spin(it.d,from,to,dur,ease,t,it.z);t+=dur*.4});
   const c={items,caught:false,catchable:!!o.catchable};this.cur=c;
   try{await Promise.all(items.map(i=>i.a.finished))}catch(e){}
   if(g!==this.gen)return 'reset';
@@ -478,7 +488,7 @@ const book=new Book(bookEl,story);
 const DMAX=[.15,.2,.25,.3,.3,.4];
 function setDark(v){const e=v*v*v*(v*(v*6-15)+10),a=e*(S.mode==='after'?.15:DMAX[S.round]),mx=(x,y,t)=>`rgb(${x.map((c,i)=>Math.round(c+(y[i]-c)*t))})`;
  stage.style.setProperty('--dark',e.toFixed(3));stage.style.setProperty('--e1',mx([212,198,166],[55,89,158],a));stage.style.setProperty('--e2',mx([199,184,148],[55,89,158],a))}
-function resetSun(){S.lvl=0;S.darkT=0;S.dark=S.darkShown=false;stage.classList.remove('moon');setDark(0)}
+function resetSun(){if(S.lvl>0)blankClear();S.lvl=0;S.darkT=0;S.dark=S.darkShown=false;stage.classList.remove('moon');setDark(0)}
 /* round 3 never advances at the beginning: the book has to go further, off the desk */
 function advance(force){if(S.round>=5||S.mode!=='book'||S.round===3&&!force)return false;
  S.round++;Object.assign(S,{rev:false,atMaster:false,fruitDone:false,seen:false,sawPool:false,impatient:false,depth:0});resetSun();look();return true}
@@ -528,7 +538,9 @@ async function letGo(){
  C.letting=true;let r;
  if(S.round===5&&book.s>=7)await fall();
  /* round 4: letting go turns exactly one page forward, slowly, and it can be caught; nothing closes */
- else if(S.round===4){if(book.s<book.maxS){r=await book.riffle(1,book.s+1,{catchable:true,dur:2500,ease:'cubic-bezier(.42,0,.5,1)'});if(r==='done')C.H=book.s}}
+ else if(S.round===4){if(S.lvl>0){book.busy=true;const g=book.gen;await blankOut(g);book.busy=false}
+  /* the slow flop stops at s7: the master (s8) needs a deliberate drag */
+  if(book.s<7){r=await book.riffle(1,book.s+1,{catchable:true,dur:2500,ease:'cubic-bezier(.42,0,.5,1)'});if(r==='done')C.H=book.s}}
  else if(book.s<=4){r=await book.riffle(-1,0,{close:true,catchable:true});if(r==='done')C.H=0}
  else{r=await book.riffle(1,book.maxS,{close:true,catchable:true});if(r==='done')C.H=book.maxS}
  C.letting=false;readout()}
@@ -542,14 +554,15 @@ async function flickBack(){C.flickT=0;if(book.state!=='open'||S.mode!=='book')re
 /* the last let-go: the book falls exactly as it is, open, down and away; only its few loose leaves stir,
    each with its own slow phase, while the whole book tumbles slowly into the dark and fades at the very end */
 const easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-async function fall(){S.mode='void';look();pressSync();const g=book.gen,D=9000,s=book.s,pg=(i,sd)=>book.pg(Math.min(N,i),sd);book.busy=true;
+async function fall(){S.mode='void';look();pressSync();const g=book.gen,D=5000/W.fallSpeed,s=book.s,pg=(i,sd)=>book.pg(Math.min(N,i),sd);book.busy=true;
  const items=[],mkLeaf=(f,b,base,lift,z,k)=>{const d=book.mk(f,b,base,z);d.classList.add('fan');items.push({d,base,lift,z,ph:k*2.1+.4,fq:.38+k*.13,fc:[...d.children]})};
  book.R.innerHTML=pg(2*s+4,'rp');book.L.innerHTML=pg(2*s-3,'lp');
  mkLeaf(pg(2*s+2,'rp'),pg(2*s+3,'lp'),0,-8,1,0);
  mkLeaf(pg(2*s,'rp'),pg(2*s+1,'lp'),0,-22,2,1);
  mkLeaf(pg(2*s-2,'rp'),pg(2*s-1,'lp'),-180,14,2,2);
  const halves=[book.L,book.R],t0=performance.now();S.fallT0=t0;
- await new Promise(res=>{const step=now=>{if(g!==book.gen)return res();const t=(now-t0)/1000,u=Math.min(1,t/(D/1000));
+ await new Promise(res=>{const step=now=>{if(g!==book.gen)return res();/* the motion is authored on a 9 s clock and played back in D ms */
+  const t=(now-t0)/D*9,u=Math.min(1,t/9);
   items.forEach(it=>{const p=easeIO(clamp(t/1.6,0,1)),sw=9*p*Math.exp(-.13*t),ang=it.base+it.lift*p+sw*Math.sin(2*Math.PI*it.fq*t+it.ph),c=Math.cos(ang*Math.PI/180);
    it.d.style.transform=`rotateY(${ang.toFixed(2)}deg) translateZ(${it.z}px)`;
    it.fc[0].style.setProperty('--sh',(.06+.5*(1-Math.max(0,c))).toFixed(3));it.fc[1].style.setProperty('--sh',(.06+.5*(1-Math.max(0,-c))).toFixed(3))});
@@ -558,7 +571,7 @@ async function fall(){S.mode='void';look();pressSync();const g=book.gen,D=9000,s
   const rx=18*drop+50*far+9*Math.sin(.8*t)*drop,ry=-15*far+6*Math.sin(.55*t+.8)*drop,rz=4*drop+22*far+3*Math.sin(.45*t)*drop;
   wrap.style.transform=`translateY(${(7*drop+15*far).toFixed(2)}%) translateZ(${(-480*drop-6450*far).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
   /* darken the faces to black rather than fading them, so no leaf turns see-through (and the 3D stays intact) */
-  const op=(t<D/1000-1.6?1:Math.max(0,(D/1000-t)/1.6)).toFixed(3),fi=`brightness(${op})`;items.forEach(it=>it.fc.forEach(f=>f.style.filter=fi));halves.forEach(h=>h.style.filter=fi);
+  const op=(t<9-1.6?1:Math.max(0,(9-t)/1.6)).toFixed(3),fi=`brightness(${op})`;items.forEach(it=>it.fc.forEach(f=>f.style.filter=fi));halves.forEach(h=>h.style.filter=fi);
   if(u<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
  if(g!==book.gen)return;
  wrap.style.visibility='hidden';wrap.style.transform='';items.forEach(it=>it.d.remove());halves.forEach(h=>h.style.filter='');book.busy=false;book.render();clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,6000)}
@@ -570,9 +583,10 @@ function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(
 const easeZoom=bez(.55,0,.35,1),easeFold=bez(.45,.02,.25,1),VEIL=.26;
 const rafRun=(D,fn,g)=>new Promise(res=>{const t0=performance.now(),step=now=>{if(g!==book.gen)return res();const t=Math.min(1,(now-t0)/D);fn(t);if(t<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
 async function escher(dir){
- if(dir>0&&inDepth(0,poolGeo().L)<1)return;   /* the bottom: still dark water, nothing further in */
  book.busy=true;const g=book.gen;
- if(dir>0){/* forward: an exponential zoom about the fixed point of the map screen -> copy */
+ if(dir>0&&S.lvl>=0)await blankIn(g);
+ else if(dir<0&&S.lvl>0)await blankOut(g);
+ else if(dir>0){/* forward: an exponential zoom about the fixed point of the map screen -> copy */
   const cp=bookEl.querySelector('.half.r .pool .copy');
   if(cp){const M=cp.getBoundingClientRect(),k=M.width/G.w,Fx=M.left/(1-k),Fy=M.top/(1-k),v=cp.querySelector(':scope > .scr > .eveil');zoom.style.transformOrigin='0 0';
    await rafRun(W.zoomIn,t=>{const p=easeZoom(t),s=Math.pow(k,-p);zoom.style.transform=`translate(${(Fx*(1-s)).toFixed(3)}px,${(Fy*(1-s)).toFixed(3)}px) scale(${s.toFixed(6)})`;if(v)v.style.opacity=(VEIL*(1-p)).toFixed(4)},g);
@@ -591,7 +605,24 @@ async function escher(dir){
    bsh.style.opacity=(.22*clamp((180-phi)/90,0,1)).toFixed(4);bcr.style.opacity=(phi>90?.8*sn:0).toFixed(4);
    ush.style.opacity=(.12*clamp((180-phi)/150,0,1)).toFixed(4);dimE.style.opacity=(.18*clamp((phi-50)/110,0,1)).toFixed(4)},g);
   if(g!==book.gen){ov.remove();return}S.lvl--;book.render();ov.remove()}
- book.busy=false;readout()}
+ if(g!==book.gen)return;book.busy=false;readout()}
+/* inward: a smooth zoom into the blank paper between the line on p8 and the pool, until paper fills the screen;
+   each further step goes on into the grain. Backward from there zooms straight back out to the page. */
+const Z={s:1,tx:0,ty:0};
+const zset=(s,tx,ty)=>{zoom.style.transformOrigin='0 0';zoom.style.transform=`translate(${tx.toFixed(3)}px,${ty.toFixed(3)}px) scale(${s.toFixed(6)})`};
+function blankClear(){Z.s=1;Z.tx=Z.ty=0;zoom.style.transform=zoom.style.transformOrigin=''}
+async function zoomTo(s1,tx1,ty1,g){const s0=Z.s;
+ /* fixed point of the map from the current transform to the target one */
+ const r=s1/s0,Fx=Math.abs(1-r)<1e-6?0:(tx1-r*Z.tx)/(1-r),Fy=Math.abs(1-r)<1e-6?0:(ty1-r*Z.ty)/(1-r),T0={tx:Z.tx,ty:Z.ty};
+ await rafRun(W.zoomIn,t=>{const p=easeZoom(t),q=Math.pow(r,p);zset(s0*q,Fx+(T0.tx-Fx)*q,Fy+(T0.ty-Fy)*q)},g);
+ if(g!==book.gen)return;Z.s=s1;Z.tx=tx1;Z.ty=ty1;zset(s1,tx1,ty1)}
+async function blankIn(g){const C={x:G.w/2,y:G.h/2};
+ if(S.lvl===0){const pg=bookEl.querySelector('.half.r .paper'),pr=pg.getBoundingClientRect(),tx=pg.querySelector('.txt').getBoundingClientRect(),wt=pg.querySelector('.water').getBoundingClientRect(),
+   top=tx.bottom+(wt.top-tx.bottom)*.12,bot=wt.top-(wt.top-tx.bottom)*.12,P={x:pr.left+pr.width/2,y:(top+bot)/2},s1=Math.max(G.h/(bot-top),G.w/(pr.width*.8));
+  await zoomTo(s1,C.x-P.x*s1,C.y-P.y*s1,g)}
+ else{const k=2.5;await zoomTo(Z.s*k,C.x-(C.x-Z.tx)*k,C.y-(C.y-Z.ty)*k,g)}
+ if(g!==book.gen)return;S.lvl++;book.render()}
+async function blankOut(g){await zoomTo(1,0,0,g);if(g!==book.gen)return;S.lvl=0;blankClear();book.render()}
 
 /* round 3 to 4: the closed book is pushed off the desk, and later pulled back */
 const pushable=()=>S.mode==='book'&&S.round===3&&S.seen&&book.state==='closed'&&!S.away;
@@ -622,7 +653,7 @@ const PZ=['a','b'].map(id=>{const el=document.createElementNS(SVGN,'svg');el.set
  stage.insertBefore(el,$('#full'));return{el,id,f:el.querySelector('filter'),ld:el.querySelector('.ld'),bd:el.querySelector('.bd'),gr:el.querySelector('.gr'),bg:el.querySelector('.bg'),pd:el.querySelector('.pd'),str:0}});
 const press=PZ[0].el;
 const inR=(p,r)=>p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom;
-function pressTarget(){if(S.mode!=='book'||S.away||!grip()||wrap.style.visibility==='hidden')return null;
+function pressTarget(){if(S.mode!=='book'||S.away||!grip()||wrap.style.visibility==='hidden'||S.round===4&&S.lvl>0)return null;
  if(book.busy||C.drag)return{busy:1};
  const st=book.state,gs=[...C.grips.values()],rl=book.L.getBoundingClientRect(),rr=book.R.getBoundingClientRect(),its=[];
  if(gs.length){const p=gs[gs.length-1];
@@ -710,7 +741,7 @@ function startDrag(e,g){const id=e.pointerId;
  const r=bookEl.getBoundingClientRect();if(g.x<r.left||g.x>r.right||g.y<r.top||g.y>r.bottom)return;
  const dir=g.x>r.left+r.width/2?1:-1;
  /* round 4: the loop holds the reader at the cave on the way down, from moonrise until they let go; arriving from above (paging back) it turns normally */
- if(S.mode==='book'&&S.round===4&&book.s===4&&S.darkShown&&S.descend){C.grips.delete(id);C.drag={kind:'esc',id};if(C.flickT){clearTimeout(C.flickT);C.flickT=0}escher(dir);return}
+ if(S.mode==='book'&&S.round===4&&book.s===4&&S.darkShown&&S.descend){C.grips.delete(id);C.drag={kind:'esc',id};if(C.flickT){clearTimeout(C.flickT);C.flickT=0}escher(e.clientX-g.x<0?1:-1);return}
  if(!book.can(dir))return;
  C.grips.delete(id);if(C.flickT){clearTimeout(C.flickT);C.flickT=0}
  C.regrip=false;C.drag={kind:'page',id,dir,x0:g.x,a:dir>0?0:-180,leaf:book.prep(dir),pw:r.width/2};if(S.mode==='book'&&S.round>=4)bgPrep(dir)}
@@ -740,8 +771,8 @@ function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend
  sync()}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
- if(e.code!=='Space'){if((e.key==='m'||e.key==='M')&&S.started){dr.classList.toggle('open');readout()}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
+addEventListener('keydown',e=>{if(!gate.hidden){if(e.key==='Escape')gateClose();return}if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
+ if(e.code!=='Space'){if((e.key==='m'||e.key==='M')&&S.started){e.preventDefault();openDrawer()}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
 addEventListener('keyup',e=>{if(e.code!=='Space')return;e.preventDefault();C.space=false;sync()});
 addEventListener('blur',()=>{C.space=false;C.grips.clear();sync()});
 
@@ -779,7 +810,7 @@ function readout(){if(!dr.classList.contains('open'))return;const thr=SUN[S.roun
  document.querySelectorAll('.stg').forEach((el,i)=>el.classList.toggle('on',i===cur))}
 function hardReset(){clearTimeout(C.flickT);clearTimeout(C.graceT);clearTimeout(C.dogT);C.flickT=C.graceT=0;book.gen++;
  bookEl.querySelectorAll('.leaf').forEach(l=>l.remove());book.cur=null;book.busy=false;
- [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';wrap.classList.remove('over');zoom.style.transformOrigin='';backEl.innerHTML='';
+ [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';wrap.classList.remove('over');Z.s=1;Z.tx=Z.ty=0;zoom.style.transform='';zoom.style.transformOrigin='';backEl.innerHTML='';
  document.querySelectorAll('.bgleaf,.fullleaf').forEach(x=>x.remove());bgl=null;fl=null;wrap.style.opacity='';book.L.style.transform='';book.L.style.opacity='';book.R.style.opacity='';book.L.style.filter='';book.R.style.filter='';['efore','espine'].forEach(x=>$('#'+x).style.opacity='');
  dog.style.transition='none';dog.style.opacity=0;if(C.pend)clearTimeout(C.pend.t);Pz.amt=0;Pz.held=false;Pz.key='';PZ.forEach(P=>P.el.classList.remove('on'));
  ['--off','--fs'].forEach(p=>stage.style.removeProperty(p));deskEl.style.opacity='';
@@ -793,9 +824,25 @@ function jump(k){
 $('#stgs').innerHTML=ROWS.map(([n,t],i)=>`<div class="stg"><div><b>${n}</b><span>${t}</span></div><button data-j="${i}">Jump</button></div>`).join('');
 $('#stgs').onclick=e=>{const b=e.target.closest('button');if(b){b.blur();jump(+b.dataset.j)}};
 $('#restart').onclick=e=>{e.currentTarget.blur();jump(0)};
-$('#mapb').onclick=e=>{e.currentTarget.blur();dr.classList.toggle('open');readout()};
+$('#mapb').onclick=e=>{e.currentTarget.blur();openDrawer()};
+/* a casual gate, not security: M, or a 2 s long press in the top-right corner on touch, asks for the word */
+const gate=$('#gate'),gatepw=$('#gatepw'),AUTH='seekerAuthor';
+const isAuthor=()=>{try{return localStorage.getItem(AUTH)==='1'}catch(_){return false}};
+function setAuthor(on){try{if(on)localStorage.setItem(AUTH,'1');else localStorage.removeItem(AUTH)}catch(_){}document.documentElement.classList.toggle('author',on)}
+document.documentElement.classList.toggle('author',isAuthor());
+function openDrawer(){if(!document.documentElement.classList.contains('author')){gateOpen();return}dr.classList.toggle('open');readout()}
+function gateOpen(){C.space=false;C.grips.clear();sync();gatepw.value='';gate.hidden=false;gatepw.focus()}
+function gateClose(){gate.hidden=true;gatepw.blur()}
+$('#gateform').onsubmit=e=>{e.preventDefault();const ok=gatepw.value.trim().toLowerCase()==='ren';gateClose();if(ok){setAuthor(true);dr.classList.add('open');readout()}};
+gate.addEventListener('pointerdown',e=>{if(e.target===gate)gateClose()});
+$('#lock').onclick=e=>{e.currentTarget.blur();setAuthor(false);dr.classList.remove('open')};
+{let lp=null;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.clientX<innerWidth-90||e.clientY>90||!gate.hidden)return;
+  const x=e.clientX,y=e.clientY,id=e.pointerId;clearTimeout(lp&&lp.t);lp={id,x,y,t:setTimeout(()=>{lp=null;openDrawer()},2000)}},true);
+ const stop=e=>{if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}};
+ addEventListener('pointerup',stop,true);addEventListener('pointercancel',stop,true);
+ addEventListener('pointermove',e=>{if(lp&&lp.id===e.pointerId&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>14)stop(e)},true)}
 $('#drx').onclick=e=>{e.currentTarget.blur();dr.classList.remove('open')};
-[['wb','base','wbv',' ms'],['wg','grace','wgv',' ms'],['ws','spring','wsv',' ms'],['wn','sun','wnv','×']].forEach(([id,key,lab,u])=>{const el=$('#'+id);el.value=W[key];$('#'+lab).textContent=W[key]+u;el.oninput=()=>{W[key]=+el.value;$('#'+lab).textContent=W[key]+u};el.onchange=()=>el.blur()});
+[['wb','base','wbv',' ms'],['wg','grace','wgv',' ms'],['ws','spring','wsv',' ms'],['wn','sun','wnv','×'],['wf','fallSpeed','wfv','×']].forEach(([id,key,lab,u])=>{const el=$('#'+id);el.value=W[key];$('#'+lab).textContent=W[key]+u;el.oninput=()=>{W[key]=+el.value;$('#'+lab).textContent=W[key]+u};el.onchange=()=>el.blur()});
 function size(){const w=stage.clientWidth,h=stage.clientHeight;
  G.w=w;G.h=h;
  /* after: at rest the two pages are the two halves of the screen; the type fits the shorter of width and height */
@@ -811,7 +858,7 @@ function goFull(){const el=document.documentElement;if(document.fullscreenElemen
 function begin(){if(S.begun)return;S.begun=true;goFull();intro.classList.add('gone');
  setTimeout(()=>{intro.style.display='none';S.started=true;size();sync()},900)}
 intro.addEventListener('click',begin);
-const resized=()=>{if(C.exiting)return;size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round>=3)book.render()};
+const resized=()=>{if(C.exiting)return;if(S.lvl>0){S.lvl=0;blankClear()}size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round>=3)book.render()};
 addEventListener('resize',resized);
 document.addEventListener('fullscreenchange',()=>{resized();if(!document.fullscreenElement&&S.mode==='after')afterExit(600)});
 window.__seek={book,S,C,W,G,jump,story,Pz};size();book.render();look();requestAnimationFrame(loop);
