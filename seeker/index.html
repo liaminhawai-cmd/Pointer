@@ -764,7 +764,7 @@ function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!gate.hidden){if(e.key==='Escape')gateClose();return}if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
- if(e.code!=='Space'){if((e.key==='m'||e.key==='M')&&S.started){e.preventDefault();openDrawer()}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
+ if(e.code!=='Space'){if(e.key&&e.key.length===1){KB=(KB+e.key.toLowerCase()).slice(-3);if(KB==='ren'){KB='';setAuthor(true);dr.classList.toggle('open');readout()}}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
 addEventListener('keyup',e=>{if(e.code!=='Space')return;e.preventDefault();C.space=false;sync()});
 addEventListener('blur',()=>{C.space=false;C.grips.clear();sync()});
 
@@ -822,6 +822,7 @@ const gate=$('#gate'),gatepw=$('#gatepw'),AUTH='seekerAuthor';
 const isAuthor=()=>{try{return localStorage.getItem(AUTH)==='1'}catch(_){return false}};
 function setAuthor(on){try{if(on)localStorage.setItem(AUTH,'1');else localStorage.removeItem(AUTH)}catch(_){}document.documentElement.classList.toggle('author',on)}
 document.documentElement.classList.toggle('author',isAuthor());
+let KB='';
 function openDrawer(){if(!document.documentElement.classList.contains('author')){gateOpen();return}dr.classList.toggle('open');readout()}
 function gateOpen(){C.space=false;C.grips.clear();sync();gatepw.value='';gate.hidden=false;gatepw.focus()}
 function gateClose(){gate.hidden=true;gatepw.blur()}
