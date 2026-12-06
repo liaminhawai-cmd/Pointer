@@ -597,10 +597,11 @@ async function escher(dir){
 const pushable=()=>S.mode==='book'&&S.round===3&&S.seen&&book.state==='closed'&&!S.away;
 const OFF=()=>`translateX(${Math.round(G.w/2+G.pw*.35)}px) translateY(${Math.round(G.ph*.025)}px) rotateZ(2.5deg)`;
 async function pushOff(x0=0){if(S.away||S.mode!=='book')return;book.busy=true;const g=book.gen;
+ document.querySelectorAll('#zoom > .desk, #zoom > .alive').forEach(e=>{e.style.transition='opacity 3s ease-in';e.style.opacity='0'});
  const a=wrap.animate([{transform:`translateX(${x0}px) rotateZ(${(x0*.002).toFixed(2)}deg)`},{transform:OFF()}],{duration:3000,easing:'cubic-bezier(.45,.05,.4,1)',fill:'forwards'});
  try{await a.finished}catch(_){return}if(g!==book.gen)return;
  wrap.style.visibility='hidden';wrap.style.transform='';a.cancel();S.away=true;S.awayT=performance.now();book.busy=false;look();pressSync();readout()}
-async function comeBack(){if(!S.away)return;S.away=false;advance(true);book.state='closed';book.s=0;C.H=0;S.coverR=S.round;book.render();book.busy=true;wrap.style.visibility='';const g=book.gen;
+async function comeBack(){if(!S.away)return;S.away=false;document.querySelectorAll('#zoom > .desk, #zoom > .alive').forEach(e=>{e.style.transition='opacity 2s ease-out';e.style.opacity=''});advance(true);book.state='closed';book.s=0;C.H=0;S.coverR=S.round;book.render();book.busy=true;wrap.style.visibility='';const g=book.gen;
  const a=wrap.animate([{transform:OFF()},{transform:'none'}],{duration:2000,easing:'cubic-bezier(.25,.6,.3,1)'});
  try{await a.finished}catch(_){return}if(g!==book.gen)return;book.busy=false;readout()}
 
