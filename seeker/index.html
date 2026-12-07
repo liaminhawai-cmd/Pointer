@@ -289,11 +289,10 @@ const TEXT={
   9:'When the moon came onto the water, he saw a boy with a book under his arm, walking by a river.',
   10:'He climbed back up by moonlight.',
   11:'“I am my story,” he said.',
-  12:'“Then put it down,” said the master.',
-  13:'Ren put the book down.',
-  14:'“Now who are you?”'},
+  12:'“Who were you before the story was written?” asked the master.',
+  13:'Ren looked at the book in his hands.'},
  r3:{
-  1:'You are not the story printed on this page. You are the page.',
+  1:'There was a page. On it, a story was written about a boy.|You are not the story. You are the page.',
   2:'A boy counts his breaths. He loses count and begins again. You lose nothing.',
   3:'He climbs a mountain. You do not move.',
   4:'At the gate he bows three times and is given tea.',
@@ -777,7 +776,7 @@ function fruition(){S.fruitDone=true;S.fruitions++;C.stillT=0;dip.getAnimations(
  if(C.flickT){clearTimeout(C.flickT);C.flickT=0}book.s=3;C.H=3;book.render();setTimeout(()=>{dip.style.opacity=''},200);readout()}
 const ROWS=[['0 Ren','The name. A face in the water. “What were you before you had one?”'],
  ['1 I','The doer, in the first person. Everything I did. “Who counts?”'],
- ['2 The story','The story Ren wrote down, told as a tale. The master: “Then put it down.” The pool shows nothing.'],
+ ['2 The story','The story Ren wrote down, told as a tale. The master: “Who were you before the story was written?” The pool shows nothing.'],
  ['3 The paper','You are the page (second person). Nothing needs holding. Afterwards close it at the title spread: it slides off the table and the room goes black.'],
  ['4 Emptiness','No person. The Escher loop at the cave: forward into blank paper, backward out into a larger book. Moonrise counts as seen. Let go (about 1.5 s) to move on, one slow page at a time; turn back to the beginning to go on. Reaching the master at p15 undoes it.'],
  ['5 Hold','Almost no words. Let go at the end and the book falls away, open.'],
