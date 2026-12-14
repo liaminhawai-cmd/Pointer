@@ -407,7 +407,7 @@ const story={page,
  canClose:()=>S.mode==='book'};
 
 /* ---------- the book ---------- */
-const W={base:1100,grace:450,spring:380,sun:1,fallSpeed:1,after:30000,fold:1500,zoomIn:1400};
+const W={hint:1,base:1100,grace:450,spring:380,sun:1,fallSpeed:1,after:30000,fold:1500,zoomIn:1400};
 class Book{
  constructor(el,st){this.el=el;this.st=st;this.s=0;this.state='closed';this.busy=false;this.cur=null;this.gen=0;
   el.innerHTML='<div class="under"></div><div class="half l"></div><div class="half r"></div>';
@@ -777,7 +777,7 @@ function loop(now){const dt=lastT?Math.min(100,now-lastT):0;lastT=now;
   S.darkT+=dt;const thr=SUN[S.round]*W.sun*1000,D=Math.min(2000,thr*.2);setDark(clamp((S.darkT-D)/(thr-D),0,1));if(S.darkT>=thr){S.dark=true;if(S.mode==='book'){S.sawPool=true;if(S.round===4)S.seen=true}readout()}}
  if(S.dark&&!S.darkShown&&book.state==='open'&&book.s===4&&!book.busy)showPool();
  if(S.mode==='book'&&!S.fruitDone&&book.state==='open'&&book.s===2&&grip()&&!C.drag&&!book.busy){C.stillT+=dt;if(C.stillT>=25000*W.sun)fruition()}else C.stillT=0;
- pressFrame(dt);
+ pressFrame(dt);autoHint(dt);
  if(S.mode==='after'&&!C.exiting&&dt){const h=grip(),u=clamp(S.shrink+(h?1:-1)*dt/W.after,0,1);
   if(u!==S.shrink){S.shrink=u;afterScale();deskEl.style.opacity=u.toFixed(3)}}
  requestAnimationFrame(loop)}
@@ -869,12 +869,20 @@ function hintFor(){const st=book.state,open=st==='open',s=book.s,t=performance.n
   [open,'Read on.','Turn the page.']];
  for(let i=0;i<R.length;i++)if(R[i][0])return{k:i+1,h:[R[i][1],R[i][2]]};return null}
 const HN={k:0,t:0};let hintT=0;
-function showHint(){const m=hintFor();if(!m)return;const now=performance.now(),tier=HN.k===m.k&&now-HN.t<20000?1:0;HN.k=m.k;HN.t=now;
+function showHint(force){const m=hintFor();if(!m)return;const now=performance.now(),tier=force!=null?force:HN.k===m.k&&now-HN.t<20000?1:0;HN.k=m.k;HN.t=now;
  hintEl.textContent=m.h[tier];hintEl.dataset.tier=tier+1;hintEl.dataset.rule=m.k;clearTimeout(hintT);hintEl.classList.remove('on');void hintEl.offsetWidth;hintEl.classList.add('on');
  hintT=setTimeout(()=>hintEl.classList.remove('on'),800+5000)}
 /* the mark is never a grip, a drag or a let-go */
 ['pointerdown','pointerup','pointermove','touchstart','touchend','mousedown'].forEach(ev=>markEl.addEventListener(ev,e=>e.stopPropagation()));
 markEl.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();markEl.blur();showHint()});
+/* when hints are on and nothing has changed for a while, the hint comes by itself: tier 1 after 25 s (14 s in the void), tier 2 after 40 s more */
+const AH={key:'',t:0,stage:0};
+function autoHint(dt){if(!document.documentElement.classList.contains('hints')||!S.started||S.mode==='after')return;
+ const key=[S.mode,S.round,book.s,book.state,S.lvl,S.dark,S.seen,S.away,S.dogUp].join('|');
+ if(key!==AH.key){AH.key=key;AH.t=0;AH.stage=0;return}
+ if(C.drag||book.state==='open'&&book.s===4&&!S.dark&&grip())return;
+ AH.t+=dt;const t1=(S.mode==='void'?14000:25000)*W.hint;
+ if(AH.stage===0&&AH.t>=t1){AH.stage=1;showHint(0)}else if(AH.stage===1&&AH.t>=t1+40000*W.hint){AH.stage=2;showHint(1)}}
 markEl.addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter')e.stopPropagation()});
 const resized=()=>{if(C.exiting)return;if(S.lvl>0){S.lvl=0;blankClear()}size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round>=3)book.render()};
 addEventListener('resize',resized);
