@@ -506,7 +506,7 @@ const grip=()=>C.space||C.grips.size>0;
 const holding=()=>grip()||!!C.drag;
 function sync(){if(!S.started)return;const g=grip(),h=holding();
  if(g&&!C.lastG){C.gripT0=performance.now();gripRise()}if(!g)C.gripT0=0;C.lastG=g;
- if(!h&&C.lastH){clearTimeout(C.graceT);C.graceT=setTimeout(letGo,S.mode==='book'&&S.round===4?1500:W.grace)}
+ if(!h&&C.lastH){clearTimeout(C.graceT);C.graceT=setTimeout(letGo,S.mode==='book'&&S.round===4?2200:W.grace)}
  if(h&&!C.lastH)clearTimeout(C.graceT);
  C.lastH=h;pressSync();readout()}
 function gripRise(){if(S.mode!=='book'||S.away)return;
