@@ -178,6 +178,15 @@ button:hover{border-color:#6a5f52}
 #intro h1{font:600 clamp(30px,5vw,48px)/1 "EB Garamond",Georgia,serif;letter-spacing:.08em;color:#e7dccb;margin:0 0 1.1em}
 #intro p{margin:0 0 .8em}
 #intro kbd{font:inherit;font-size:.85em;border:1px solid #6d655a;border-bottom-width:2px;border-radius:4px;padding:0 .35em;color:#e7dccb}
+/* opt-in hints: a faint switch on the intro, a faint lantern mark in the corner, a line of italic above the toolbar */
+#intro .hintsw{margin-top:1.4em;font-size:.62em;letter-spacing:.12em;color:#8e867a;opacity:.6;cursor:pointer;display:inline-block;padding:6px 10px;min-height:32px}
+#intro .hintsw:hover,#intro .hintsw:focus-visible{opacity:1;outline:none}
+#hintmark{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:15;width:40px;height:44px;min-height:0;padding:6px 10px;border:0;background:transparent;color:#d8d0c3;opacity:.25;cursor:pointer;display:none;touch-action:manipulation}
+#hintmark .lant{width:20px;height:28px;display:block}
+#hintmark:hover,#hintmark:focus-visible{opacity:.45;outline:none}
+html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:none}
+#hint{position:fixed;left:16px;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 44px);z-index:14;text-align:center;font:italic clamp(15px,1.7vw,19px)/1.4 "EB Garamond",Georgia,serif;color:#c9bda9;text-shadow:0 0 6px #000,0 0 14px #000,0 0 22px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity 1.5s ease-out}
+#hint.on{opacity:1;transition:opacity .8s ease-in}
 #intro .go{margin-top:2em;color:#e7dccb;letter-spacing:.12em;font-size:.8em;animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.alive{animation:none}}
@@ -195,6 +204,7 @@ button:hover{border-color:#6a5f52}
   <div class="dogear" id="dog"></div>
   <div class="dip" id="dip"></div>
 </main>
+<button id="hintmark" type="button" aria-label="Hint"></button><div id="hint" aria-live="polite"></div>
 <div id="intro" role="button" tabindex="0"><div class="in" id="introtext"></div></div>
 <aside class="dr" id="dr" aria-label="Story map">
   <div class="drhead"><h2>Story map</h2><button id="restart">Restart</button><button id="lock">Lock</button><button id="drx">Close</button></div>
@@ -528,7 +538,7 @@ function afterTurn(){
  else if(book.state==='open'&&book.s!==C.H){clearTimeout(C.flickT);C.flickT=setTimeout(flickBack,W.spring)}
  readout()}
 async function flickBack(){C.flickT=0;if(book.state!=='open'||S.mode!=='book')return;if(book.busy){C.flickT=setTimeout(flickBack,150);return}
- if(book.s===C.H)return;await book.riffle(Math.sign(C.H-book.s),C.H,{base:620});readout()}
+ if(book.s===C.H)return;C.flickAt=performance.now();await book.riffle(Math.sign(C.H-book.s),C.H,{base:620});readout()}
 /* the last let-go: the book falls exactly as it is, open, down and away; only its few loose leaves stir,
    each with its own slow phase, while the whole book tumbles slowly into the dark and fades at the very end */
 const easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
@@ -832,10 +842,44 @@ function goFull(){const el=document.documentElement;if(document.fullscreenElemen
 function begin(){if(S.begun)return;S.begun=true;goFull();intro.classList.add('gone');
  setTimeout(()=>{intro.style.display='none';S.started=true;size();sync()},900)}
 intro.addEventListener('click',begin);
+/* ---------- hints (opt-in) ---------- */
+const HKEY='seekerHints',hintEl=$('#hint'),markEl=$('#hintmark');markEl.innerHTML=LANT;
+const hintsOn=()=>{try{return localStorage.getItem(HKEY)==='1'}catch(_){return false}};
+function setHints(on){try{localStorage.setItem(HKEY,on?'1':'0')}catch(_){}document.documentElement.classList.toggle('hints',on);const sw=$('#hintsw');if(sw)sw.textContent='hints: '+(on?'on':'off')}
+{const go=$('#introtext .go');if(go)go.insertAdjacentHTML('afterend','<div><span class="hintsw" id="hintsw" role="button" tabindex="0">hints: off</span></div>');
+ const sw=$('#hintsw'),flip=e=>{e.stopPropagation();e.preventDefault();setHints(!document.documentElement.classList.contains('hints'))};
+ sw.addEventListener('click',flip);sw.addEventListener('pointerdown',e=>e.stopPropagation());sw.addEventListener('keydown',e=>{if(e.key==='Enter'){flip(e)}});}
+setHints(hintsOn());
+/* first match wins; each rule gives [tier 1, tier 2] */
+function hintFor(){const st=book.state,open=st==='open',s=book.s,t=performance.now();
+ const R=[
+  [S.mode==='void'&&!S.dogUp,'Nothing to do.','Wait.'],
+  [S.mode==='void'&&S.dogUp,'A corner.','Drag the corner.'],
+  [S.away,'Bring it back.','Drag from the other side.'],
+  [S.round===3&&S.seen&&(st==='closed'||open&&s<=1),'Before the first page.','Close it, then keep pushing.'],
+  [st==='backclosed','The other side.','Turn it over.'],
+  [st==='closed','Hold.',touchy?'Rest a finger on it.':'Hold Space'],
+  [open&&S.impatient&&s>=5,'Too soon.','Wait at the water for longer.'],
+  [open&&s===4&&!S.dark,'Stay with the water.','Keep holding. Don’t turn.'],
+  [S.round===4&&open&&s===4&&S.darkShown&&S.descend,'It goes on both ways.','Let go, and wait.'],
+  [S.round===4&&S.masterHeld>0&&!S.sawPool,'You went too far.','Back to the water.'],
+  [S.round===5&&open&&s>=7,'Still holding?','Let go.'],
+  [S.seen&&S.round<5,'Where did it begin?','Go back to the beginning.'],
+  [C.flickAt&&t-C.flickAt<10000,'Hold what you turn.',touchy?'Lift your resting finger and put it back while holding the page.':'Let go of Space and press it again while holding the page.'],
+  [open,'Read on.','Turn the page.']];
+ for(let i=0;i<R.length;i++)if(R[i][0])return{k:i+1,h:[R[i][1],R[i][2]]};return null}
+const HN={k:0,t:0};let hintT=0;
+function showHint(){const m=hintFor();if(!m)return;const now=performance.now(),tier=HN.k===m.k&&now-HN.t<20000?1:0;HN.k=m.k;HN.t=now;
+ hintEl.textContent=m.h[tier];hintEl.dataset.tier=tier+1;hintEl.dataset.rule=m.k;clearTimeout(hintT);hintEl.classList.remove('on');void hintEl.offsetWidth;hintEl.classList.add('on');
+ hintT=setTimeout(()=>hintEl.classList.remove('on'),800+5000)}
+/* the mark is never a grip, a drag or a let-go */
+['pointerdown','pointerup','pointermove','touchstart','touchend','mousedown'].forEach(ev=>markEl.addEventListener(ev,e=>e.stopPropagation()));
+markEl.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();markEl.blur();showHint()});
+markEl.addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter')e.stopPropagation()});
 const resized=()=>{if(C.exiting)return;if(S.lvl>0){S.lvl=0;blankClear()}size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round>=3)book.render()};
 addEventListener('resize',resized);
 document.addEventListener('fullscreenchange',()=>{resized();if(!document.fullscreenElement&&S.mode==='after')afterExit(600)});
-window.__seek={book,S,C,W,G,jump,story,Pz};size();book.render();look();requestAnimationFrame(loop);
+window.__seek={hintFor,showHint,book,S,C,W,G,jump,story,Pz};size();book.render();look();requestAnimationFrame(loop);
 }
 </script>
 
