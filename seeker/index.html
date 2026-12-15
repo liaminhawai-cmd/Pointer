@@ -18,6 +18,13 @@
    LAYOUT one-screen app: stage fills the screen; story map drawer slides in */
 :root{color-scheme:dark;--ui:#d8d0c3;--uimut:#8e867a;--line:#3a332c;--grain:linear-gradient(transparent,transparent);--dust:linear-gradient(transparent,transparent)}
 *{box-sizing:border-box;min-width:0}
+/* on an upright phone the whole book lies sideways: #rot is the book's world, rotated a quarter turn clockwise.
+   The safe areas follow: the book's top is the screen's right edge, its left the screen's top. */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+html.rot{--sat:env(safe-area-inset-right,0px);--sar:env(safe-area-inset-bottom,0px);--sab:env(safe-area-inset-left,0px);--sal:env(safe-area-inset-top,0px)}
+#rot{position:fixed;left:0;top:0;width:100%;height:100%}
+html.rot #rot{width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translate(100vw,0) rotate(90deg);transform:translate(100dvw,0) rotate(90deg)}
+html.rot .stage{height:auto}
 html,body{height:100%;margin:0;touch-action:none;-webkit-text-size-adjust:100%}
 body{background:#100d0b;color:var(--ui);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 button{font:inherit;font-size:13px;color:var(--ui);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
@@ -148,7 +155,7 @@ button:hover{border-color:#6a5f52}
 /* the press: the paper dents under the grip (an SVG height map lit from the top left) */
 .press{position:absolute;left:0;top:0;pointer-events:none;z-index:4;visibility:hidden;overflow:hidden}
 .press.on{visibility:visible}
-.bar{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:linear-gradient(#f6f6f6,#cdcdcd);color:#333;font:12px Arial,sans-serif;padding:5px 10px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;z-index:5;pointer-events:none}
+.bar{position:absolute;left:50%;bottom:max(12px,var(--sab,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:linear-gradient(#f6f6f6,#cdcdcd);color:#333;font:12px Arial,sans-serif;padding:5px 10px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;z-index:5;pointer-events:none}
 .bar:empty{display:none}
 .bar b{font-weight:normal;border:1px solid #9a9a9a;background:#fff;padding:1px 6px}
 .bar i{font-style:normal;color:#777}
@@ -173,7 +180,7 @@ button:hover{border-color:#6a5f52}
 .dr ul{padding-left:18px;color:#c8bfb1;font-size:13px;margin:0}
 .dr li{margin-bottom:6px}
 .drhead{display:flex;gap:8px;align-items:center}.drhead h2{flex:1}
-#intro{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));cursor:pointer;transition:opacity .9s;touch-action:manipulation}
+#intro{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:24px max(16px,var(--sar,0px)) 24px max(16px,var(--sal,0px));cursor:pointer;transition:opacity .9s;touch-action:manipulation}
 #intro.gone{opacity:0;pointer-events:none}
 #intro .in{max-width:30em;font:clamp(17px,2.3vw,22px)/1.5 "EB Garamond",Georgia,serif;color:#cfc6b8;text-align:center}
 #intro h1{font:600 clamp(30px,5vw,48px)/1 "EB Garamond",Georgia,serif;letter-spacing:.08em;color:#e7dccb;margin:0 0 1.1em}
@@ -193,11 +200,11 @@ html.gfx3 .paper{overflow:visible;clip-path:inset(-1px -6px -4px -6px)}html.gfx3
 /* opt-in hints: a faint switch on the intro, a faint lantern mark in the corner, a line of italic above the toolbar */
 #intro .hintsw{margin-top:1.4em;font-size:.62em;letter-spacing:.12em;color:#8e867a;opacity:.6;cursor:pointer;display:inline-block;padding:6px 10px;min-height:32px}
 #intro .hintsw:hover,#intro .hintsw:focus-visible{opacity:1;outline:none}
-#hintmark{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:15;width:40px;height:44px;min-height:0;padding:6px 10px;border:0;background:transparent;color:#d8d0c3;opacity:.25;cursor:pointer;display:none;touch-action:manipulation}
+#hintmark{position:fixed;left:max(10px,var(--sal,0px));bottom:max(10px,var(--sab,0px));z-index:15;width:40px;height:44px;min-height:0;padding:6px 10px;border:0;background:transparent;color:#d8d0c3;opacity:.25;cursor:pointer;display:none;touch-action:manipulation}
 #hintmark .lant{width:20px;height:28px;display:block}
 #hintmark:hover,#hintmark:focus-visible{opacity:.45;outline:none}
 html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:none}
-#hint{position:fixed;left:16px;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 44px);z-index:14;text-align:center;font:italic clamp(15px,1.7vw,19px)/1.4 "EB Garamond",Georgia,serif;color:#c9bda9;text-shadow:0 0 6px #000,0 0 14px #000,0 0 22px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity 1.5s ease-out}
+#hint{position:fixed;left:16px;right:16px;bottom:calc(max(12px,var(--sab,0px)) + 44px);z-index:14;text-align:center;font:italic clamp(15px,1.7vw,19px)/1.4 "EB Garamond",Georgia,serif;color:#c9bda9;text-shadow:0 0 6px #000,0 0 14px #000,0 0 22px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity 1.5s ease-out}
 #hint.on{opacity:1;transition:opacity .8s ease-in}
 #intro .a2hs{margin-top:1.2em;font-size:.62em;color:#8e867a;opacity:.7}
 #intro .go{margin-top:2em;color:#e7dccb;letter-spacing:.12em;font-size:.8em;animation:breathe 3.2s ease-in-out infinite}
@@ -206,6 +213,7 @@ html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:n
 </style>
 </head>
 <body>
+<div id="rot">
 <main class="stage r0 m-book" id="stage">
   <div class="zoom" id="zoom">
     <div class="desk"></div>
@@ -219,6 +227,7 @@ html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:n
 </main>
 <button id="hintmark" type="button" aria-label="Hint"></button><div id="hint" aria-live="polite"></div>
 <div id="intro" role="button" tabindex="0"><div class="in" id="introtext"></div></div>
+</div>
 <aside class="dr" id="dr" aria-label="Story map">
   <div class="drhead"><h2>Story map</h2><button id="restart">Restart</button><button id="lock">Lock</button><button id="drx">Close</button></div>
   <p class="note">One book, read six times. Each Jump leaves the book closed on its front cover.</p>
@@ -251,6 +260,10 @@ html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:n
 {
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* screen -> book coordinates (the identity unless the book lies sideways on an upright phone) */
+let ROT=false;
+const PX=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+function BR(el){const r=el.getBoundingClientRect();if(!ROT)return r;const W=innerWidth;return{left:r.top,right:r.bottom,top:W-r.right,bottom:W-r.left,width:r.height,height:r.width,x:r.top,y:W-r.right}}
 const touchy=matchMedia('(pointer:coarse)').matches;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const deskEl=document.querySelector('.desk'),stage=$('#stage'),zoom=$('#zoom'),wrap=$('#wrap'),bookEl=$('#book'),backEl=$('#back'),barEl=$('#bar'),full=$('#full'),dog=$('#dog'),dip=$('#dip'),dr=$('#dr');
@@ -609,7 +622,7 @@ async function escher(dir){
  else if(dir<0&&S.lvl>0)await blankOut(g);
  else if(dir>0){/* forward: an exponential zoom about the fixed point of the map screen -> copy */
   const cp=bookEl.querySelector('.half.r .pool .copy');
-  if(cp){const M=cp.getBoundingClientRect(),k=M.width/G.w,Fx=M.left/(1-k),Fy=M.top/(1-k),v=cp.querySelector(':scope > .scr > .eveil');zoom.style.transformOrigin='0 0';
+  if(cp){const M=BR(cp),k=M.width/G.w,Fx=M.left/(1-k),Fy=M.top/(1-k),v=cp.querySelector(':scope > .scr > .eveil');zoom.style.transformOrigin='0 0';
    await rafRun(W.zoomIn,t=>{const p=easeZoom(t),s=Math.pow(k,-p);zoom.style.transform=`translate(${(Fx*(1-s)).toFixed(3)}px,${(Fy*(1-s)).toFixed(3)}px) scale(${s.toFixed(6)})`;if(v)v.style.opacity=(VEIL*(1-p)).toFixed(4)},g);
    if(g!==book.gen)return;S.lvl++;book.render();zoom.style.transform=zoom.style.transformOrigin=''}}
  else{/* backward: the screen is a spread of a larger book; its left half turns over, left to right, about the centre.
@@ -638,7 +651,7 @@ async function zoomTo(s1,tx1,ty1,g){const s0=Z.s;
  await rafRun(W.zoomIn,t=>{const p=easeZoom(t),q=Math.pow(r,p);zset(s0*q,Fx+(T0.tx-Fx)*q,Fy+(T0.ty-Fy)*q)},g);
  if(g!==book.gen)return;Z.s=s1;Z.tx=tx1;Z.ty=ty1;zset(s1,tx1,ty1)}
 async function blankIn(g){const C={x:G.w/2,y:G.h/2};
- if(S.lvl===0){const pg=bookEl.querySelector('.half.r .paper'),pr=pg.getBoundingClientRect(),tx=pg.querySelector('.txt').getBoundingClientRect(),wt=pg.querySelector('.num').getBoundingClientRect(),
+ if(S.lvl===0){const pg=bookEl.querySelector('.half.r .paper'),pr=BR(pg),tx=BR(pg.querySelector('.txt')),wt=BR(pg.querySelector('.num')),
    top=tx.bottom+(wt.top-tx.bottom)*.12,bot=wt.top-(wt.top-tx.bottom)*.12,P={x:pr.left+pr.width/2,y:(top+bot)/2},s1=Math.max(G.h/(bot-top),G.w/(pr.width*.8));
   await zoomTo(s1,C.x-P.x*s1,C.y-P.y*s1,g)}
  else{const k=2.5;await zoomTo(Z.s*k,C.x-(C.x-Z.tx)*k,C.y-(C.y-Z.ty)*k,g)}
@@ -680,7 +693,7 @@ const press=PZ[0].el;
 const inR=(p,r)=>p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom;
 function pressTarget(){if(S.mode!=='book'||S.away||!grip()||wrap.style.visibility==='hidden'||S.round===4&&S.lvl>0)return null;
  if(book.busy||C.drag)return{busy:1};
- const st=book.state,gs=[...C.grips.values()],rl=book.L.getBoundingClientRect(),rr=book.R.getBoundingClientRect(),its=[];
+ const st=book.state,gs=[...C.grips.values()],rl=BR(book.L),rr=BR(book.R),its=[];
  if(gs.length){const p=gs[gs.length-1];
   if(st==='closed'){if(!inR(p,rr))return null;its.push({r:rr,x:p.x,y:p.y,str:1})}
   else if(st==='backclosed'){if(!inR(p,rl))return null;its.push({r:rl,x:p.x,y:p.y,str:1})}
@@ -728,7 +741,7 @@ function afterScale(){const u=S.shrink,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;wrap.
 function setDims(d){stage.style.setProperty('--pw',d.pw+'px');stage.style.setProperty('--ph',d.ph+'px');stage.style.setProperty('--fs',d.fs+'px');stage.style.setProperty('--off',d.off+'px')}
 /* leaving full screen makes it the heavy book again, closed on its cover; the size change is a pure scale */
 async function afterExit(dur){if(S.mode!=='after'||C.exiting)return;
- const vw=wrap.getBoundingClientRect().width;hardReset();C.exiting=true;Object.assign(S,{mode:'book',round:0,coverR:0,shrink:0});book.busy=true;const g=book.gen;
+ const vw=BR(wrap).width;hardReset();C.exiting=true;Object.assign(S,{mode:'book',round:0,coverR:0,shrink:0});book.busy=true;const g=book.gen;
  look();size();const s0=vw/(2*G.pw);
  if(dur){const a=wrap.animate([{transform:`scale(${s0})`},{transform:'none'}],{duration:dur,easing:'cubic-bezier(.45,0,.3,1)'});try{await a.finished}catch(_){}}
  C.exiting=false;if(g!==book.gen)return;book.busy=false;
@@ -760,31 +773,31 @@ async function pushEnd(d){const gen=book.gen;
  const a=wrap.animate([{transform:`translateX(${d.dx*.85}px) rotateZ(${(d.dx*.002).toFixed(2)}deg)`},{transform:'none'}],{duration:320,easing:'ease-out'});wrap.style.transform='';
  try{await a.finished}catch(_){return}if(gen===book.gen)book.busy=false}
 function startDrag(e,g){const id=e.pointerId;
- if(S.away){if(e.clientX-g.x<0&&performance.now()-S.awayT>=3000)comeBack();return}
+ if(S.away){if(PX(e).x-g.x<0&&performance.now()-S.awayT>=3000)comeBack();return}
  if(S.mode==='void'){if(!S.dogUp)return;fullPrep();C.grips.delete(id);C.drag={kind:'full',id,x0:g.x,a:0};return}
  if(book.state!=='open'||book.busy)return;
- const r=bookEl.getBoundingClientRect();if(g.x<r.left||g.x>r.right||g.y<r.top||g.y>r.bottom)return;
+ const r=BR(bookEl);if(g.x<r.left||g.x>r.right||g.y<r.top||g.y>r.bottom)return;
  const dir=g.x>r.left+r.width/2?1:-1;
  /* round 4: the loop holds the reader at the cave on the way down, from moonrise until they let go; arriving from above (paging back) it turns normally */
- if(S.mode==='book'&&S.round===4&&book.s===4&&S.darkShown&&S.descend){C.grips.delete(id);C.drag={kind:'esc',id};if(C.flickT){clearTimeout(C.flickT);C.flickT=0}escher(e.clientX-g.x<0?1:-1);return}
+ if(S.mode==='book'&&S.round===4&&book.s===4&&S.darkShown&&S.descend){C.grips.delete(id);C.drag={kind:'esc',id};if(C.flickT){clearTimeout(C.flickT);C.flickT=0}escher(PX(e).x-g.x<0?1:-1);return}
  if(!book.can(dir))return;
  C.grips.delete(id);if(C.flickT){clearTimeout(C.flickT);C.flickT=0}
  C.regrip=false;C.drag={kind:'page',id,dir,x0:g.x,a:dir>0?0:-180,leaf:book.prep(dir),pw:r.width/2};if(S.mode==='book'&&S.round>=4)bgPrep(dir)}
 function pendGrip(id){const p=C.pend;if(!p||p.id!==id)return;clearTimeout(p.t);C.pend=null;C.grips.set(id,p.g);sync()}
 stage.addEventListener('pointerdown',e=>{if(e.button>0)return;if(C.cancelT[e.pointerId]){clearTimeout(C.cancelT[e.pointerId]);delete C.cancelT[e.pointerId]}try{stage.setPointerCapture(e.pointerId)}catch(_){}
- const g={x:e.clientX,y:e.clientY};
+ const g=PX(e);
  /* on a closed book a pointer only becomes a grip once it rests; moving first drags the book over (or away) */
  if(S.started&&S.mode==='book'&&book.state!=='open'&&!book.busy&&!grip()&&!C.pend){C.pend={id:e.pointerId,g,t:setTimeout(()=>pendGrip(e.pointerId),200)};return}
  C.grips.set(e.pointerId,g);sync()});
 stage.addEventListener('pointermove',e=>{const d=C.drag;
- if(d&&d.id===e.pointerId){const dx=e.clientX-d.x0;
+ if(d&&d.id===e.pointerId){const dx=PX(e).x-d.x0;
   if(d.kind==='page'){d.a=d.dir>0?clamp(dx/(d.pw*1.5)*180,-180,0):clamp(-180+dx/(d.pw*1.5)*180,-180,0);book.setAngle(d.leaf,d.a);bgSet(d.a)}
   else if(d.kind==='over'){const a=dx/(G.pw*1.4)*180;d.a=d.from==='closed'?clamp(a,-180,0):clamp(a,0,180);wrap.style.transform=tilt(d.a);FV(wrap,d.a)}
   else if(d.kind==='push'){d.dx=Math.max(0,dx);wrap.style.transform=`translateX(${d.dx*.85}px) rotateZ(${(d.dx*.002).toFixed(2)}deg)`}
   else if(d.kind==='full'){d.a=clamp(dx/stage.clientWidth*240,-180,0);if(fl){fl.style.transform=`rotateY(${d.a}deg)`;FV(fl,d.a)}}
   return}
- const p=C.pend;if(p&&p.id===e.pointerId){if(Math.abs(e.clientX-p.g.x)<10)return;clearTimeout(p.t);C.pend=null;if(!startOver(e.pointerId,p.g,e.clientX-p.g.x))C.grips.set(e.pointerId,p.g);sync();return}
- const g=C.grips.get(e.pointerId);if(!g||C.drag||Math.abs(e.clientX-g.x)<10)return;
+ const p=C.pend;if(p&&p.id===e.pointerId){const q=PX(e);if(Math.abs(q.x-p.g.x)<10)return;clearTimeout(p.t);C.pend=null;if(!startOver(e.pointerId,p.g,q.x-p.g.x))C.grips.set(e.pointerId,p.g);sync();return}
+ const g=C.grips.get(e.pointerId);if(!g||C.drag||Math.abs(PX(e).x-g.x)<10)return;
  startDrag(e,g);sync()});
 function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend=null}
  C.grips.delete(e.pointerId);const d=C.drag;
@@ -863,14 +876,14 @@ document.documentElement.classList.toggle('author',isAuthor());
 let KB='';
 function openDrawer(){dr.classList.toggle('open');readout()}
 $('#lock').onclick=e=>{e.currentTarget.blur();setAuthor(false);dr.classList.remove('open')};
-{let lp=null;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.clientX<innerWidth-90||e.clientY>90)return;
-  const x=e.clientX,y=e.clientY,id=e.pointerId;clearTimeout(lp&&lp.t);lp={id,x,y,t:setTimeout(()=>{lp=null;setAuthor(true);dr.classList.add('open');readout()},2000)}},true);
+{let lp=null;addEventListener('pointerdown',e=>{const q=PX(e);if(e.pointerType!=='touch'||q.x<stage.clientWidth-90||q.y>90)return;
+  const x=q.x,y=q.y,id=e.pointerId;clearTimeout(lp&&lp.t);lp={id,x,y,t:setTimeout(()=>{lp=null;setAuthor(true);dr.classList.add('open');readout()},2000)}},true);
  const stop=e=>{if(lp&&lp.id===e.pointerId){clearTimeout(lp.t);lp=null}};
  addEventListener('pointerup',stop,true);addEventListener('pointercancel',stop,true);
- addEventListener('pointermove',e=>{if(lp&&lp.id===e.pointerId&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>14)stop(e)},true)}
+ addEventListener('pointermove',e=>{if(lp&&lp.id===e.pointerId&&Math.hypot(PX(e).x-lp.x,PX(e).y-lp.y)>14)stop(e)},true)}
 $('#drx').onclick=e=>{e.currentTarget.blur();dr.classList.remove('open')};
 [['wb','base','wbv',' ms'],['wg','grace','wgv',' ms'],['ws','spring','wsv',' ms'],['wn','sun','wnv','×'],['wf','fallSpeed','wfv','×']].forEach(([id,key,lab,u])=>{const el=$('#'+id);el.value=W[key];$('#'+lab).textContent=W[key]+u;el.oninput=()=>{W[key]=+el.value;$('#'+lab).textContent=W[key]+u};el.onchange=()=>el.blur()});
-const sai=document.createElement('div');sai.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(sai);
+const sai=document.createElement('div');sai.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:0;padding-top:var(--sat,0px);padding-bottom:var(--sab,0px)';$('#rot').appendChild(sai);
 function size(){const w=stage.clientWidth,h=stage.clientHeight,sa=sai.offsetHeight;
  G.w=w;G.h=h;
  /* after: at rest the two pages are the two halves of the screen; the type fits the shorter of width and height */
@@ -882,7 +895,11 @@ const intro=$('#intro');
 $('#introtext').innerHTML=touchy
  ?`<h1>THE SEEKER</h1><p>This is a heavy book. It only stays open while one finger rests on the screen.</p><p>Turn pages with another finger.</p><p>A turned page springs back unless you regrip: while still holding the page, lift your resting finger and put it down again.</p><p>Lift every finger and the book falls shut. Closed, it can be dragged over onto its other side.</p><div class="go">${IOS?'Tap to begin':'TAP TO BEGIN'}</div>${IOS?'<p class="a2hs">For full screen, add this page to your Home Screen.</p>':''}`
  :`<h1>THE SEEKER</h1><p>This is a heavy book. It only stays open while you hold <kbd>Space</kbd>.</p><p>Drag a page to turn it.</p><p>A turned page springs back unless you regrip: while still holding the page, let go of <kbd>Space</kbd> and press it again.</p><p>Let go of everything and the book falls shut. Closed, it can be dragged over onto its other side.</p><div class="go">HOLD SPACE TO BEGIN</div>`;
-function goFull(){const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen)return;try{const r=el.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+function goFull(){const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen)return;try{const r=el.requestFullscreen({navigationUI:'hide'});
+ const lock=()=>{try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.then)p.then(()=>{S.oriLocked=true;updRot()},()=>{})}catch(_){}};
+ if(r&&r.then)r.then(lock,()=>{});else lock()}catch(_){}}
+/* upright phone: lay the book sideways; turning the phone (or an orientation lock) drops it, with no change of state */
+function updRot(){const on=matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth&&!S.oriLocked;if(on!==ROT){ROT=on;document.documentElement.classList.toggle('rot',on)}}
 function begin(){if(S.begun)return;S.begun=true;goFull();intro.classList.add('gone');
  setTimeout(()=>{intro.style.display='none';S.started=true;size();sync()},900)}
 intro.addEventListener('click',begin);
@@ -928,10 +945,10 @@ function autoHint(dt){if(!document.documentElement.classList.contains('hints')||
  AH.t+=dt;const t1=(S.mode==='void'?14000:25000)*W.hint;
  if(AH.stage===0&&AH.t>=t1){AH.stage=1;showHint(0)}else if(AH.stage===1&&AH.t>=t1+40000*W.hint){AH.stage=2;showHint(1)}}
 markEl.addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter')e.stopPropagation()});
-const resized=()=>{if(C.exiting)return;if(S.lvl>0){S.lvl=0;blankClear()}size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round>=3)book.render()};
-addEventListener('resize',resized);
+const resized=()=>{updRot();if(C.exiting)return;if(S.lvl>0){S.lvl=0;blankClear()}size();if(book.state==='open'&&!book.busy&&S.darkShown&&S.round>=3)book.render()};
+addEventListener('resize',resized);addEventListener('orientationchange',()=>setTimeout(resized,60));
 document.addEventListener('fullscreenchange',()=>{resized();if(!document.fullscreenElement&&S.mode==='after')afterExit(600)});
-window.__seek={hintFor,showHint,book,S,C,W,G,jump,story,Pz};size();book.render();look();requestAnimationFrame(loop);
+window.__seek={hintFor,showHint,book,S,C,W,G,jump,story,Pz};updRot();size();book.render();look();requestAnimationFrame(loop);
 }
 </script>
 
