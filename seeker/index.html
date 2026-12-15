@@ -423,7 +423,7 @@ const story={page,
 /* ---------- the book ---------- */
 const W={hint:1,base:1100,grace:450,spring:380,sun:1,fallSpeed:1,after:30000,fold:1500,zoomIn:1400};
 /* ---------- rendering variant ---------- */
-const GFXP=new URLSearchParams(location.search).get('gfx'),GFX=GFXP==null?0:clamp(parseInt(GFXP,10)||0,0,4);
+const GFXP=new URLSearchParams(location.search).get('gfx'),GFX=GFXP==null?2:clamp(parseInt(GFXP,10)||0,0,4);
 document.documentElement.classList.add('gfx'+GFX);
 if(GFXP!=null)document.body.insertAdjacentHTML('beforeend',`<div id="gfxlabel">gfx ${GFX}</div>`);
 const FACEV=GFX===2||GFX===3;
