@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,17 +18,18 @@
    LAYOUT one-screen app: stage fills the screen; story map drawer slides in */
 :root{color-scheme:dark;--ui:#d8d0c3;--uimut:#8e867a;--line:#3a332c;--grain:linear-gradient(transparent,transparent);--dust:linear-gradient(transparent,transparent)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:none;-webkit-text-size-adjust:100%}
 body{background:#100d0b;color:var(--ui);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 button{font:inherit;font-size:13px;color:var(--ui);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
 button:hover{border-color:#6a5f52}
 @property --dmax{syntax:'<number>';inherits:true;initial-value:.45}
 @property --moon{syntax:'<number>';inherits:true;initial-value:0}
 @property --mx{syntax:'<percentage>';inherits:false;initial-value:0%}
-.stage{position:fixed;inset:0;overflow:hidden;perspective:2200px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000;--off:16px;--dmax:.45}
+.stage{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;perspective:2200px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#000;--off:16px;--dmax:.45}
 .stage.r0{--dmax:.15}.stage.r1{--dmax:.2}.stage.r2{--dmax:.25}.stage.r3,.stage.r4{--dmax:.3}.stage.r5{--dmax:.4}
 .stage{transition:--moon 3s ease-in-out}.stage.moon{--moon:1}
 .stage.m-after{--off:0px}
+.stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .stage.m-void,.stage.m-after{cursor:grab}
 .zoom{position:absolute;inset:0;perspective:2200px}
 .desk{position:absolute;inset:0;background:radial-gradient(110% 85% at 50% 42%,#4a3d31,#1c1713 70%,#110e0c);transition:opacity 2.5s}
@@ -38,23 +39,23 @@ button:hover{border-color:#6a5f52}
 .stage.r4 .alive{opacity:.65}
 .stage.r5 .alive{opacity:1}
 .stage.r5 .desk,.stage.m-void .desk,.stage.m-void .alive,.stage.m-after .desk,.stage.m-after .alive{opacity:0}
-.bgleaf{position:absolute;top:-15%;height:130%;left:50%;width:60%;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
+.bgleaf{position:absolute;top:-15%;height:130%;left:50%;width:60%;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;pointer-events:none}
 .bgleaf .bf{position:absolute;inset:0;background:var(--dust),#080808;background-size:256px,auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 2px 0 0 rgba(255,255,255,.06),inset 0 0 120px rgba(0,0,0,.8)}
 .bgleaf .bb{transform:rotateY(180deg)}
 /* the closed book is a block about 7% of a page width thick; it turns over about its own middle */
-.wrap{position:absolute;left:50%;top:50%;width:calc(var(--pw)*2);height:var(--ph);margin-left:calc(var(--pw)*-1);margin-top:calc(var(--ph)*-.5 - var(--off));transform-style:preserve-3d;transform-origin:50% 50% calc(var(--pw)*-.035)}
-.book,.backside{position:absolute;inset:0;transform-style:preserve-3d}
+.wrap{position:absolute;left:50%;top:50%;width:calc(var(--pw)*2);height:var(--ph);margin-left:calc(var(--pw)*-1);margin-top:calc(var(--ph)*-.5 - var(--off));-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transform-origin:50% 50% calc(var(--pw)*-.035)}
+.book,.backside{position:absolute;inset:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
 .backside{transform:translateZ(calc(var(--pw)*-.07)) rotateY(180deg)}
 .edge{position:absolute;top:0;height:100%;width:calc(var(--pw)*.07);transform-origin:0 50%;transform:rotateY(90deg);display:none}
 .wrap.over .edge{display:block}
 .edge.fore{background:repeating-linear-gradient(90deg,#ece2c8 0 1.5px,#c6b794 1.5px 2.6px)}
 .edge.spine{background:linear-gradient(90deg,#3a110e,#5d1f1a 45%,#3a110e)}
-.under{position:absolute;inset:2% 0 0;box-shadow:0 26px 50px rgba(0,0,0,.6);transform:translateZ(-6px)}
+.under{position:absolute;inset:2% 0 0;box-shadow:0 26px 50px rgba(0,0,0,.6);transform:translateZ(-9px)}
 .m-after .under{display:none}
 .m-after .desk{transition:none}
 .m-after .paper{padding:max(16%,calc(var(--ph)*.11)) 12% 14%}
 .book.c .under{left:50%}.book.bc .under{right:50%}
-.half{position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d;transform:translateZ(-3px)}
+.half{position:absolute;top:0;width:50%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transform:translateZ(-6px)}
 .half.l{left:0}.half.r{left:50%}
 .backside .half{transform:none}
 .hidden{visibility:hidden}
@@ -118,7 +119,7 @@ button:hover{border-color:#6a5f52}
 .fund{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
 .fush{position:absolute;inset:0;background:#0a0908;opacity:0}
 .ffold{position:absolute;inset:0;perspective-origin:50% 50%}
-.fleaf{position:absolute;left:0;top:0;width:50%;height:100%;transform-origin:100% 50%;transform-style:preserve-3d}
+.fleaf{position:absolute;left:0;top:0;width:50%;height:100%;transform-origin:100% 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
 .lf{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .lf.back{transform:rotateY(180deg)}
 .hs{position:absolute;top:0;left:0}
@@ -137,7 +138,7 @@ button:hover{border-color:#6a5f52}
 .ct{font-size:1.9em;font-weight:600;letter-spacing:.07em;line-height:1}
 .cs{font-style:italic}
 .ca{font-size:.72em;letter-spacing:.2em;margin-top:1.4em}
-.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;z-index:3}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;z-index:3;will-change:transform}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
 .leaf .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 45%);pointer-events:none}
@@ -153,7 +154,7 @@ button:hover{border-color:#6a5f52}
 .bar i{font-style:normal;color:#777}
 .dogear{position:absolute;right:0;bottom:0;width:84px;height:84px;background:linear-gradient(135deg,transparent 50%,#161616 50%);opacity:0;transition:opacity 5s;pointer-events:none}
 .full{position:absolute;inset:0;pointer-events:none}
-.fullleaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
+.fullleaf{position:absolute;inset:0;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
 .vface{position:absolute;inset:0;background:#000}
 .vface.vb{background:linear-gradient(90deg,#0c0c0c,#000 60%)}
 .dip{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8}
@@ -187,6 +188,7 @@ button:hover{border-color:#6a5f52}
 html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:none}
 #hint{position:fixed;left:16px;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 44px);z-index:14;text-align:center;font:italic clamp(15px,1.7vw,19px)/1.4 "EB Garamond",Georgia,serif;color:#c9bda9;text-shadow:0 0 6px #000,0 0 14px #000,0 0 22px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity 1.5s ease-out}
 #hint.on{opacity:1;transition:opacity .8s ease-in}
+#intro .a2hs{margin-top:1.2em;font-size:.62em;color:#8e867a;opacity:.7}
 #intro .go{margin-top:2em;color:#e7dccb;letter-spacing:.12em;font-size:.8em;animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.alive{animation:none}}
@@ -239,6 +241,7 @@ html.hints #hintmark{display:block}html.hints .stage.m-after~#hintmark{display:n
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const touchy=matchMedia('(pointer:coarse)').matches;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const deskEl=document.querySelector('.desk'),stage=$('#stage'),zoom=$('#zoom'),wrap=$('#wrap'),bookEl=$('#book'),backEl=$('#back'),barEl=$('#bar'),full=$('#full'),dog=$('#dog'),dip=$('#dip'),dr=$('#dr');
 
 function tex(n,alpha,density,max){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);
@@ -435,9 +438,9 @@ class Book{
   if(commit){if(d._close)this.state=dir>0?'backclosed':'closed';else this.s+=dir;this.oncommit&&this.oncommit(dir,!!d._close)}
   d.remove();this.busy=false;this.render();if(commit&&d._close&&this.onthud)this.onthud();return commit}
  async openFront(){if(this.state!=='closed'||this.busy)return;this.busy=true;const g=this.gen;this.s=0;this.L.classList.add('hidden');this.R.classList.remove('hidden');this.R.innerHTML=this.pg(0,'rp');
-  const d=this.mk(this.st.cover(),this.pg(-1,'lp'),0);await this.spin(d,0,-180,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
+  const d=this.mk(this.st.cover(),this.pg(-1,'lp'),0);await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return;await this.spin(d,0,-180,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
  async openBack(){if(this.state!=='backclosed'||this.busy)return;this.busy=true;const g=this.gen;this.s=this.maxS;this.R.classList.add('hidden');this.L.classList.remove('hidden');this.L.innerHTML=this.pg(2*this.s-1,'lp');
-  const d=this.mk(this.pg(N,'rp'),this.st.back(),-180);await this.spin(d,-180,0,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
+  const d=this.mk(this.pg(N,'rp'),this.st.back(),-180);await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return;await this.spin(d,-180,0,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
  /* several leaves fall in sequence: a slow take-off, then each one faster, like the weight of the block pulling them over */
  async riffle(dir,target,o={}){
   if(this.state!=='open'||this.busy)return 'busy';
@@ -449,10 +452,13 @@ class Book{
   else{if(close)this.R.classList.add('hidden');else this.R.innerHTML=this.pg(2*target,'rp')}
   const base=o.base||W.base,b=base*(.45+.55*clamp((n-1)/5,0,1));
   const from=dir<0?-180:0,to=dir<0?0:-180,ease=o.ease||'cubic-bezier(.55,0,.85,.45)';
-  const zk=k=>dir<0?-1.5+k*3/n:1.5-k*3/n,items=[];
+  /* each riffle leaf sits at its own depth, at least 1 px apart and in front of the static halves */
+  const dz=Math.min(1.2,8/Math.max(1,n)),zk=k=>dir<0?-4+(k+.5)*dz:4-(k+.5)*dz,items=[];
   js.forEach((j,k)=>items.push({d:this.mk(this.pg(2*j,'rp'),this.pg(2*j+1,'lp'),from,zk(k)),z:zk(k)}));
   if(close){const k=js.length;items.push({d:dir<0?this.mk(this.st.cover(),this.pg(-1,'lp'),from,zk(k)):this.mk(this.pg(N,'rp'),this.st.back(),from,zk(k)),z:zk(k)})}
   this.onprep&&this.onprep(dir);
+  /* WebKit: let the new page content land before any leaf starts moving over it */
+  await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return 'reset';
   let t=0;items.forEach((it,k)=>{const dur=o.dur||(n===1?b:Math.max(140,b*Math.pow(.7,k)));it.from=from;it.to=to;it.a=this.spin(it.d,from,to,dur,ease,t,it.z);t+=dur*.4});
   const c={items,caught:false,catchable:!!o.catchable};this.cur=c;
   try{await Promise.all(items.map(i=>i.a.finished))}catch(e){}
@@ -501,7 +507,7 @@ book.onrender=()=>{const st=book.state,s=book.s,open=st==='open';
 function showPool(){book.render();S.darkShown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{stage.classList.add('moon');bookEl.querySelectorAll('.half.r .pool').forEach(e=>e.classList.add('on'))}))}
 
 /* ---------- holding, gripping, letting go ---------- */
-const C={space:false,grips:new Map(),drag:null,pend:null,H:0,regrip:false,flickT:0,graceT:0,lastG:false,lastH:false,letting:false,dogT:0,gripT0:0,exiting:false,stillT:0};
+const C={cancelT:{},space:false,grips:new Map(),drag:null,pend:null,H:0,regrip:false,flickT:0,graceT:0,lastG:false,lastH:false,letting:false,dogT:0,gripT0:0,exiting:false,stillT:0};
 const grip=()=>C.space||C.grips.size>0;
 const holding=()=>grip()||!!C.drag;
 function sync(){if(!S.started)return;const g=grip(),h=holding();
@@ -559,10 +565,10 @@ async function fall(){S.mode='void';look();pressSync();const g=book.gen,D=5000/W
   const rx=18*drop+50*far+9*Math.sin(.8*t)*drop,ry=-15*far+6*Math.sin(.55*t+.8)*drop,rz=4*drop+22*far+3*Math.sin(.45*t)*drop;
   wrap.style.transform=`translateY(${(7*drop+15*far).toFixed(2)}%) translateZ(${(-480*drop-6450*far).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
   /* darken the faces to black rather than fading them, so no leaf turns see-through (and the 3D stays intact) */
-  const op=(t<9-1.6?1:Math.max(0,(9-t)/1.6)).toFixed(3),fi=`brightness(${op})`;items.forEach(it=>it.fc.forEach(f=>f.style.filter=fi));halves.forEach(h=>h.style.filter=fi);
+  const op=(t<9-1.6?1:Math.max(0,(9-t)/1.6)).toFixed(3),fi=`brightness(${op})`;items.forEach(it=>it.fc.forEach(f=>f.style.filter=fi));halves.forEach(h=>{const pp=h.firstElementChild;if(pp)pp.style.filter=fi});
   if(u<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
  if(g!==book.gen)return;
- wrap.style.visibility='hidden';wrap.style.transform='';items.forEach(it=>it.d.remove());halves.forEach(h=>h.style.filter='');book.busy=false;book.render();clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,11000)}
+ wrap.style.visibility='hidden';wrap.style.transform='';items.forEach(it=>it.d.remove());halves.forEach(h=>{const pp=h.firstElementChild;if(pp)pp.style.filter=''});book.busy=false;book.render();clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,11000)}
 function dogUp(){if(S.mode==='void'){dog.style.transition='';dog.style.opacity=1;S.dogUp=true}}
 book.onthud=()=>wrap.animate([{transform:'translateY(0)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:190});
 
@@ -638,6 +644,10 @@ const PZ=['a','b'].map(id=>{const el=document.createElementNS(SVGN,'svg');el.set
  <feColorMatrix in="l" type="matrix" values="0 0 0 0 1  0 0 0 0 .99  0 0 0 0 .95  1.5 0 0 0 -1.061" result="hi"/><feColorMatrix in="l" type="matrix" values="0 0 0 0 .24  0 0 0 0 .18  0 0 0 0 .12  -1.25 0 0 0 .884" result="sh"/>
  <feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/></feMerge></filter></defs>
  <g filter="url(#pf${id})"><rect class="bg" x="-8" y="-8" width="10" height="10" fill="#000"/><ellipse class="pd" fill="url(#pdg${id})"/></g>`;
+ /* iOS: the SVG lighting is too heavy; a plain shaded gradient instead */
+ if(IOS){const g=el.querySelector('g[filter]');g.removeAttribute('filter');el.querySelector('.bg').setAttribute('fill','none');
+  el.querySelector('defs').insertAdjacentHTML('beforeend',`<radialGradient id="pdi${id}" cx=".42" cy=".38" r=".6"><stop offset="0" stop-color="#3c2814" stop-opacity=".34"/><stop offset=".55" stop-color="#3c2814" stop-opacity=".14"/><stop offset=".8" stop-color="#fff6e6" stop-opacity=".12"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/></radialGradient>`);
+  el.querySelector('.pd').setAttribute('fill',`url(#pdi${id})`)}
  stage.insertBefore(el,$('#full'));return{el,id,f:el.querySelector('filter'),ld:el.querySelector('.ld'),bd:el.querySelector('.bd'),gr:el.querySelector('.gr'),bg:el.querySelector('.bg'),pd:el.querySelector('.pd'),str:0}});
 const press=PZ[0].el;
 const inR=(p,r)=>p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom;
@@ -734,7 +744,7 @@ function startDrag(e,g){const id=e.pointerId;
  C.grips.delete(id);if(C.flickT){clearTimeout(C.flickT);C.flickT=0}
  C.regrip=false;C.drag={kind:'page',id,dir,x0:g.x,a:dir>0?0:-180,leaf:book.prep(dir),pw:r.width/2};if(S.mode==='book'&&S.round>=4)bgPrep(dir)}
 function pendGrip(id){const p=C.pend;if(!p||p.id!==id)return;clearTimeout(p.t);C.pend=null;C.grips.set(id,p.g);sync()}
-stage.addEventListener('pointerdown',e=>{if(e.button>0)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
+stage.addEventListener('pointerdown',e=>{if(e.button>0)return;if(C.cancelT[e.pointerId]){clearTimeout(C.cancelT[e.pointerId]);delete C.cancelT[e.pointerId]}try{stage.setPointerCapture(e.pointerId)}catch(_){}
  const g={x:e.clientX,y:e.clientY};
  /* on a closed book a pointer only becomes a grip once it rests; moving first drags the book over (or away) */
  if(S.started&&S.mode==='book'&&book.state!=='open'&&!book.busy&&!grip()&&!C.pend){C.pend={id:e.pointerId,g,t:setTimeout(()=>pendGrip(e.pointerId),200)};return}
@@ -757,8 +767,14 @@ function up(e){const p=C.pend;if(p&&p.id===e.pointerId){clearTimeout(p.t);C.pend
   else if(d.kind==='push')pushEnd(d);
   else if(d.kind==='full')fullEnd(d.a)}
  sync()}
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('pointerup',up);
+/* a touch pointercancel keeps that finger's grip for 300 ms, in case Safari sends it again */
+stage.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&C.grips.has(e.pointerId)&&!(C.drag&&C.drag.id===e.pointerId)){const id=e.pointerId;clearTimeout(C.cancelT[id]);C.cancelT[id]=setTimeout(()=>{delete C.cancelT[id];up(e)},300);return}up(e)});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
+/* iOS: never let Safari take the gesture (pinch, scroll, double-tap zoom) and cancel our pointers */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+stage.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+stage.addEventListener('dblclick',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.mode==='after'){afterExit(600);return}
  if(e.code!=='Space'){if(e.key&&e.key.length===1){KB=(KB+e.key.toLowerCase()).slice(-3);if(KB==='ren'){KB='';setAuthor(true);dr.classList.toggle('open');readout()}}return}e.preventDefault();if(e.repeat)return;C.space=true;if(!S.begun){begin();return}sync()});
 addEventListener('keyup',e=>{if(e.code!=='Space')return;e.preventDefault();C.space=false;sync()});
@@ -827,16 +843,17 @@ $('#lock').onclick=e=>{e.currentTarget.blur();setAuthor(false);dr.classList.remo
  addEventListener('pointermove',e=>{if(lp&&lp.id===e.pointerId&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>14)stop(e)},true)}
 $('#drx').onclick=e=>{e.currentTarget.blur();dr.classList.remove('open')};
 [['wb','base','wbv',' ms'],['wg','grace','wgv',' ms'],['ws','spring','wsv',' ms'],['wn','sun','wnv','×'],['wf','fallSpeed','wfv','×']].forEach(([id,key,lab,u])=>{const el=$('#'+id);el.value=W[key];$('#'+lab).textContent=W[key]+u;el.oninput=()=>{W[key]=+el.value;$('#'+lab).textContent=W[key]+u};el.onchange=()=>el.blur()});
-function size(){const w=stage.clientWidth,h=stage.clientHeight;
+const sai=document.createElement('div');sai.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(sai);
+function size(){const w=stage.clientWidth,h=stage.clientHeight,sa=sai.offsetHeight;
  G.w=w;G.h=h;
  /* after: at rest the two pages are the two halves of the screen; the type fits the shorter of width and height */
  if(S.mode==='after'){const d=afterDims(0);G.pw=d.pw;G.ph=d.ph;setDims(d);afterScale();return}
- const pw=deskPw(w,h),ph=Math.round(pw*1.42);G.pw=pw;G.ph=ph;stage.style.setProperty('--fe',Math.round(Math.min(w,h)*.035)+'px');stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',ph+'px');
+ const pw=deskPw(w,h-sa),ph=Math.round(pw*1.42);G.pw=pw;G.ph=ph;stage.style.setProperty('--fe',Math.round(Math.min(w,h)*.035)+'px');stage.style.setProperty('--pw',pw+'px');stage.style.setProperty('--ph',ph+'px');
  ['--fs','--off'].forEach(p=>stage.style.removeProperty(p))}
 
 const intro=$('#intro');
 $('#introtext').innerHTML=touchy
- ?`<h1>THE SEEKER</h1><p>This is a heavy book. It only stays open while one finger rests on the screen.</p><p>Turn pages with another finger.</p><p>A turned page springs back unless you regrip: while still holding the page, lift your resting finger and put it down again.</p><p>Lift every finger and the book falls shut. Closed, it can be dragged over onto its other side.</p><div class="go">TAP TO BEGIN</div>`
+ ?`<h1>THE SEEKER</h1><p>This is a heavy book. It only stays open while one finger rests on the screen.</p><p>Turn pages with another finger.</p><p>A turned page springs back unless you regrip: while still holding the page, lift your resting finger and put it down again.</p><p>Lift every finger and the book falls shut. Closed, it can be dragged over onto its other side.</p><div class="go">${IOS?'Tap to begin':'TAP TO BEGIN'}</div>${IOS?'<p class="a2hs">For full screen, add this page to your Home Screen.</p>':''}`
  :`<h1>THE SEEKER</h1><p>This is a heavy book. It only stays open while you hold <kbd>Space</kbd>.</p><p>Drag a page to turn it.</p><p>A turned page springs back unless you regrip: while still holding the page, let go of <kbd>Space</kbd> and press it again.</p><p>Let go of everything and the book falls shut. Closed, it can be dragged over onto its other side.</p><div class="go">HOLD SPACE TO BEGIN</div>`;
 function goFull(){const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen)return;try{const r=el.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}}
 function begin(){if(S.begun)return;S.begun=true;goFull();intro.classList.add('gone');
