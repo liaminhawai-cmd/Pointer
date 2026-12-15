@@ -50,12 +50,12 @@ button:hover{border-color:#6a5f52}
 .wrap.over .edge{display:block}
 .edge.fore{background:repeating-linear-gradient(90deg,#ece2c8 0 1.5px,#c6b794 1.5px 2.6px)}
 .edge.spine{background:linear-gradient(90deg,#3a110e,#5d1f1a 45%,#3a110e)}
-.under{position:absolute;inset:2% 0 0;box-shadow:0 26px 50px rgba(0,0,0,.6);transform:translateZ(-9px)}
+.under{position:absolute;inset:2% 0 0;box-shadow:0 26px 50px rgba(0,0,0,.6);transform:translateZ(-6px)}
 .m-after .under{display:none}
 .m-after .desk{transition:none}
 .m-after .paper{padding:max(16%,calc(var(--ph)*.11)) 12% 14%}
 .book.c .under{left:50%}.book.bc .under{right:50%}
-.half{position:absolute;top:0;width:50%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transform:translateZ(-6px)}
+.half{position:absolute;top:0;width:50%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transform:translateZ(-3px)}
 .half.l{left:0}.half.r{left:50%}
 .backside .half{transform:none}
 .hidden{visibility:hidden}
@@ -138,7 +138,7 @@ button:hover{border-color:#6a5f52}
 .ct{font-size:1.9em;font-weight:600;letter-spacing:.07em;line-height:1}
 .cs{font-style:italic}
 .ca{font-size:.72em;letter-spacing:.2em;margin-top:1.4em}
-.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;z-index:3;will-change:transform}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;z-index:3}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
 .leaf .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 45%);pointer-events:none}
@@ -179,6 +179,17 @@ button:hover{border-color:#6a5f52}
 #intro h1{font:600 clamp(30px,5vw,48px)/1 "EB Garamond",Georgia,serif;letter-spacing:.08em;color:#e7dccb;margin:0 0 1.1em}
 #intro p{margin:0 0 .8em}
 #intro kbd{font:inherit;font-size:.85em;border:1px solid #6d655a;border-bottom-width:2px;border-radius:4px;padding:0 .35em;color:#e7dccb}
+/* rendering variants (?gfx=N) for comparing on WebKit */
+html.gfx1 .leaf{will-change:transform}html.gfx1 .book>.half{transform:translateZ(-6px)}html.gfx1 .book>.under{transform:translateZ(-9px)}
+html.gfx2 .face,html.gfx2 .lf,html.gfx2 .bf,html.gfx2 .paper,html.gfx2 .cover,html.gfx3 .face,html.gfx3 .lf,html.gfx3 .bf,html.gfx3 .paper,html.gfx3 .cover{backface-visibility:visible;-webkit-backface-visibility:visible}
+html.gfx2 .leaf>.face.front,html.gfx2 .fullleaf>.face.front,html.gfx2 .fleaf>.lf.front,html.gfx2 .bgleaf>.bf:not(.bb),html.gfx2 .wrap>.book,
+html.gfx3 .leaf>.face.front,html.gfx3 .fullleaf>.face.front,html.gfx3 .fleaf>.lf.front,html.gfx3 .bgleaf>.bf:not(.bb),html.gfx3 .wrap>.book{visibility:var(--fv,visible)}
+html.gfx2 .leaf>.face.back,html.gfx2 .fullleaf>.face.back,html.gfx2 .fleaf>.lf.back,html.gfx2 .bgleaf>.bf.bb,html.gfx2 .wrap>.backside,
+html.gfx3 .leaf>.face.back,html.gfx3 .fullleaf>.face.back,html.gfx3 .fleaf>.lf.back,html.gfx3 .bgleaf>.bf.bb,html.gfx3 .wrap>.backside{visibility:var(--bv,hidden)}
+html.gfx3 .leaf>.face.front,html.gfx3 .fullleaf>.face.front,html.gfx3 .fleaf>.lf.front,html.gfx3 .bgleaf>.bf:not(.bb){transform:translateZ(.1px)}
+html.gfx3 .leaf>.face.back,html.gfx3 .fullleaf>.face.back,html.gfx3 .fleaf>.lf.back,html.gfx3 .bgleaf>.bf.bb{transform:rotateY(180deg) translateZ(.1px)}
+html.gfx3 .paper{overflow:visible;clip-path:inset(-1px -6px -4px -6px)}html.gfx3 .lf{overflow:visible;clip-path:inset(0)}
+#gfxlabel{position:fixed;right:6px;bottom:4px;z-index:50;font:10px ui-monospace,Menlo,monospace;color:#8e867a;opacity:.6;pointer-events:none}
 /* opt-in hints: a faint switch on the intro, a faint lantern mark in the corner, a line of italic above the toolbar */
 #intro .hintsw{margin-top:1.4em;font-size:.62em;letter-spacing:.12em;color:#8e867a;opacity:.6;cursor:pointer;display:inline-block;padding:6px 10px;min-height:32px}
 #intro .hintsw:hover,#intro .hintsw:focus-visible{opacity:1;outline:none}
@@ -411,6 +422,18 @@ const story={page,
 
 /* ---------- the book ---------- */
 const W={hint:1,base:1100,grace:450,spring:380,sun:1,fallSpeed:1,after:30000,fold:1500,zoomIn:1400};
+/* ---------- rendering variant ---------- */
+const GFXP=new URLSearchParams(location.search).get('gfx'),GFX=GFXP==null?0:clamp(parseInt(GFXP,10)||0,0,4);
+document.documentElement.classList.add('gfx'+GFX);
+if(GFXP!=null)document.body.insertAdjacentHTML('beforeend',`<div id="gfxlabel">gfx ${GFX}</div>`);
+const FACEV=GFX===2||GFX===3;
+/* variants 2 and 3 have no backface culling: each face is shown or hidden by the angle (front while cos > 0) */
+const visOf=a=>{const f=Math.cos(a*Math.PI/180)>1e-9;return{'--fv':f?'visible':'hidden','--bv':f?'hidden':'visible'}};
+function FV(el,a){if(!FACEV||!el)return;const v=visOf(a);el.style.setProperty('--fv',v['--fv']);el.style.setProperty('--bv',v['--bv'])}
+/* keyframes for a turn from a to b; the face switch sits exactly where the angle crosses 90 degrees */
+function rotKF(a,b,mk,steps=1){const fr=[];for(let k=0;k<=steps;k++){const x=a+(b-a)*k/steps;fr.push({offset:k/steps,transform:mk(x),...(FACEV?visOf(x):{})})}
+ if(FACEV)for(const c of [-270,-90,90,270])if((c-a)*(c-b)<0){const o=(c-a)/(b-a),e=1e-4;fr.push({offset:o-e,transform:mk(c),...visOf(a)},{offset:o+e,transform:mk(c),...visOf(b)})}
+ return fr.sort((p,q)=>p.offset-q.offset)}
 class Book{
  constructor(el,st){this.el=el;this.st=st;this.s=0;this.state='closed';this.busy=false;this.cur=null;this.gen=0;
   el.innerHTML='<div class="under"></div><div class="half l"></div><div class="half r"></div>';
@@ -422,25 +445,29 @@ class Book{
   if(st==='closed')this.R.innerHTML=this.st.cover();else if(st==='backclosed')this.L.innerHTML=this.st.back();
   else{this.L.innerHTML=this.pg(2*this.s-1,'lp');this.R.innerHTML=this.pg(2*this.s,'rp')}
   this.onrender&&this.onrender()}
- mk(f,b,a,z=0){const d=document.createElement('div');d.className='leaf';d.innerHTML=`<div class="face front">${f}</div><div class="face back">${b}</div>`;d.style.transform=`rotateY(${a}deg) translateZ(${z}px)`;this.el.appendChild(d);return d}
- spin(d,a,b,dur,ease,delay=0,z=0){return d.animate([{transform:`rotateY(${a}deg) translateZ(${z}px)`},{transform:`rotateY(${b}deg) translateZ(${z}px)`}],{duration:Math.max(60,dur),delay,easing:ease,fill:'forwards'})}
+ mk(f,b,a,z=0){const d=document.createElement('div');d.className='leaf';d.innerHTML=`<div class="face front">${f}</div><div class="face back">${b}</div>`;d.style.transform=`rotateY(${a}deg) translateZ(${z}px)`;FV(d,a);this.el.appendChild(d);return d}
+ spin(d,a,b,dur,ease,delay=0,z=0){return d.animate(rotKF(a,b,x=>`rotateY(${x}deg) translateZ(${z}px)`),{duration:Math.max(60,dur),delay,easing:ease,fill:'forwards'})}
  can(dir){return this.state==='open'&&!this.busy&&(dir>0?this.s<this.maxS:this.s>0)||this.state==='open'&&!this.busy&&this.st.canClose()}
  /* a page turn; past the last page (or before the first) the leaf is the cover and the book closes */
  prep(dir){this.busy=true;this.onstart&&this.onstart(dir,this.s,this.s+dir);let d;
-  if(dir>0){if(this.s===this.maxS){d=this.mk(this.pg(N,'rp'),this.st.back(),0);this.R.classList.add('hidden');d._close=1}
-   else{d=this.mk(this.pg(2*this.s,'rp'),this.pg(2*this.s+1,'lp'),0);this.R.innerHTML=this.pg(2*this.s+2,'rp')}}
-  else{if(this.s===0){d=this.mk(this.st.cover(),this.pg(-1,'lp'),-180);this.L.classList.add('hidden');d._close=1}
-   else{d=this.mk(this.pg(2*this.s-2,'rp'),this.pg(2*this.s-1,'lp'),-180);this.L.innerHTML=this.pg(2*this.s-3,'lp')}}
-  d._dir=dir;this.onprep&&this.onprep(dir);return d}
- setAngle(d,a){d.style.transform=`rotateY(${a}deg)`}
+  /* the leaf waits hidden and the half keeps its own page until the leaf actually lifts: never a flat leaf
+     over a half that already shows a different page (WebKit z-fights the two and the page flickers) */
+  if(dir>0){if(this.s===this.maxS){d=this.mk(this.pg(N,'rp'),this.st.back(),0);d._pend=()=>this.R.classList.add('hidden');d._close=1}
+   else{d=this.mk(this.pg(2*this.s,'rp'),this.pg(2*this.s+1,'lp'),0);const h=this.pg(2*this.s+2,'rp');d._pend=()=>{this.R.innerHTML=h}}}
+  else{if(this.s===0){d=this.mk(this.st.cover(),this.pg(-1,'lp'),-180);d._pend=()=>this.L.classList.add('hidden');d._close=1}
+   else{d=this.mk(this.pg(2*this.s-2,'rp'),this.pg(2*this.s-1,'lp'),-180);const h=this.pg(2*this.s-3,'lp');d._pend=()=>{this.L.innerHTML=h}}}
+  d._base=dir>0?0:-180;d.style.visibility='hidden';if(FACEV){d.style.setProperty('--fv','hidden');d.style.setProperty('--bv','hidden')}d._dir=dir;this.onprep&&this.onprep(dir);return d}
+ lift(d){if(d&&d._pend){d._pend();d._pend=null;d.style.visibility=''}}
+ setAngle(d,a){d.style.transform=`rotateY(${a}deg)`;FV(d,a);if(d._pend&&Math.abs(a-d._base)>.5)this.lift(d)}
  async finish(d,from,commit,dur){const dir=d._dir,to=dir>0?(commit?-180:0):(commit?0:-180),g=this.gen;
+  if(d._pend&&!commit){d.remove();this.busy=false;this.render();return false}this.lift(d);
   await this.spin(d,from,to,dur,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return false;
   if(commit){if(d._close)this.state=dir>0?'backclosed':'closed';else this.s+=dir;this.oncommit&&this.oncommit(dir,!!d._close)}
   d.remove();this.busy=false;this.render();if(commit&&d._close&&this.onthud)this.onthud();return commit}
  async openFront(){if(this.state!=='closed'||this.busy)return;this.busy=true;const g=this.gen;this.s=0;this.L.classList.add('hidden');this.R.classList.remove('hidden');this.R.innerHTML=this.pg(0,'rp');
-  const d=this.mk(this.st.cover(),this.pg(-1,'lp'),0);await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return;await this.spin(d,0,-180,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
+  const d=this.mk(this.st.cover(),this.pg(-1,'lp'),0);if(GFX===1){await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return}await this.spin(d,0,-180,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
  async openBack(){if(this.state!=='backclosed'||this.busy)return;this.busy=true;const g=this.gen;this.s=this.maxS;this.R.classList.add('hidden');this.L.classList.remove('hidden');this.L.innerHTML=this.pg(2*this.s-1,'lp');
-  const d=this.mk(this.pg(N,'rp'),this.st.back(),-180);await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return;await this.spin(d,-180,0,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
+  const d=this.mk(this.pg(N,'rp'),this.st.back(),-180);if(GFX===1){await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return}await this.spin(d,-180,0,650,'cubic-bezier(.3,.6,.3,1)').finished;if(g!==this.gen)return;this.state='open';d.remove();this.busy=false;this.render()}
  /* several leaves fall in sequence: a slow take-off, then each one faster, like the weight of the block pulling them over */
  async riffle(dir,target,o={}){
   if(this.state!=='open'||this.busy)return 'busy';
@@ -453,12 +480,12 @@ class Book{
   const base=o.base||W.base,b=base*(.45+.55*clamp((n-1)/5,0,1));
   const from=dir<0?-180:0,to=dir<0?0:-180,ease=o.ease||'cubic-bezier(.55,0,.85,.45)';
   /* each riffle leaf sits at its own depth, at least 1 px apart and in front of the static halves */
-  const dz=Math.min(1.2,8/Math.max(1,n)),zk=k=>dir<0?-4+(k+.5)*dz:4-(k+.5)*dz,items=[];
+  const dz=Math.min(1.2,8/Math.max(1,n)),zk=GFX===1?k=>dir<0?-4+(k+.5)*dz:4-(k+.5)*dz:k=>dir<0?-1.5+k*3/n:1.5-k*3/n,items=[];
   js.forEach((j,k)=>items.push({d:this.mk(this.pg(2*j,'rp'),this.pg(2*j+1,'lp'),from,zk(k)),z:zk(k)}));
   if(close){const k=js.length;items.push({d:dir<0?this.mk(this.st.cover(),this.pg(-1,'lp'),from,zk(k)):this.mk(this.pg(N,'rp'),this.st.back(),from,zk(k)),z:zk(k)})}
   this.onprep&&this.onprep(dir);
   /* WebKit: let the new page content land before any leaf starts moving over it */
-  await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return 'reset';
+  if(GFX===1){await new Promise(r=>requestAnimationFrame(r));if(g!==this.gen)return 'reset'}
   let t=0;items.forEach((it,k)=>{const dur=o.dur||(n===1?b:Math.max(140,b*Math.pow(.7,k)));it.from=from;it.to=to;it.a=this.spin(it.d,from,to,dur,ease,t,it.z);t+=dur*.4});
   const c={items,caught:false,catchable:!!o.catchable};this.cur=c;
   try{await Promise.all(items.map(i=>i.a.finished))}catch(e){}
@@ -468,7 +495,7 @@ class Book{
   if(close&&this.onthud)this.onthud();return 'done'}
  catchIt(){const c=this.cur;if(!c||!c.catchable||c.caught)return false;
   const p0=c.items[0].a.effect.getComputedTiming().progress||0;if(p0>.5)return false;c.caught=true;
-  c.restore=Promise.all(c.items.map(i=>{const p=i.a.effect.getComputedTiming().progress||0,ang=i.from+(i.to-i.from)*p;i.a.cancel();i.d.style.transform=`rotateY(${ang}deg) translateZ(${i.z}px)`;return this.spin(i.d,ang,i.from,240,'ease-out',0,i.z).finished}))
+  c.restore=Promise.all(c.items.map(i=>{const p=i.a.effect.getComputedTiming().progress||0,ang=i.from+(i.to-i.from)*p;i.a.cancel();i.d.style.transform=`rotateY(${ang}deg) translateZ(${i.z}px)`;FV(i.d,ang);return this.spin(i.d,ang,i.from,240,'ease-out',0,i.z).finished}))
    .then(()=>{c.items.forEach(i=>i.d.remove());this.cur=null;this.busy=false;this.render()},()=>{});
   return true}
 }
@@ -558,17 +585,17 @@ async function fall(){S.mode='void';look();pressSync();const g=book.gen,D=5000/W
  await new Promise(res=>{const step=now=>{if(g!==book.gen)return res();/* the motion is authored on a 9 s clock and played back in D ms */
   const t=(now-t0)/D*9,u=Math.min(1,t/9);
   items.forEach(it=>{const p=easeIO(clamp(t/1.6,0,1)),sw=9*p*Math.exp(-.13*t),ang=it.base+it.lift*p+sw*Math.sin(2*Math.PI*it.fq*t+it.ph),c=Math.cos(ang*Math.PI/180);
-   it.d.style.transform=`rotateY(${ang.toFixed(2)}deg) translateZ(${it.z}px)`;
+   it.d.style.transform=`rotateY(${ang.toFixed(2)}deg) translateZ(${it.z}px)`;FV(it.d,ang);
    it.fc[0].style.setProperty('--sh',(.06+.5*(1-Math.max(0,c))).toFixed(3));it.fc[1].style.setProperty('--sh',(.06+.5*(1-Math.max(0,-c))).toFixed(3))});
   const drop=easeIO(clamp(t/1.4,0,1)),far=Math.pow(u,1.5);
   /* deeper and livelier than a drop: a slow rocking on X, a little sway on Y and Z, never chaotic */
   const rx=18*drop+50*far+9*Math.sin(.8*t)*drop,ry=-15*far+6*Math.sin(.55*t+.8)*drop,rz=4*drop+22*far+3*Math.sin(.45*t)*drop;
   wrap.style.transform=`translateY(${(7*drop+15*far).toFixed(2)}%) translateZ(${(-480*drop-6450*far).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
   /* darken the faces to black rather than fading them, so no leaf turns see-through (and the 3D stays intact) */
-  const op=(t<9-1.6?1:Math.max(0,(9-t)/1.6)).toFixed(3),fi=`brightness(${op})`;items.forEach(it=>it.fc.forEach(f=>f.style.filter=fi));halves.forEach(h=>{const pp=h.firstElementChild;if(pp)pp.style.filter=fi});
+  const op=(t<9-1.6?1:Math.max(0,(9-t)/1.6)).toFixed(3),fi=`brightness(${op})`;items.forEach(it=>it.fc.forEach(f=>f.style.filter=fi));halves.forEach(h=>{const pp=GFX===1?h.firstElementChild:h;if(pp)pp.style.filter=fi});
   if(u<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
  if(g!==book.gen)return;
- wrap.style.visibility='hidden';wrap.style.transform='';items.forEach(it=>it.d.remove());halves.forEach(h=>{const pp=h.firstElementChild;if(pp)pp.style.filter=''});book.busy=false;book.render();clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,11000)}
+ wrap.style.visibility='hidden';wrap.style.transform='';items.forEach(it=>it.d.remove());halves.forEach(h=>{h.style.filter='';const pp=h.firstElementChild;if(pp)pp.style.filter=''});book.busy=false;book.render();clearTimeout(C.dogT);C.dogT=setTimeout(dogUp,11000)}
 function dogUp(){if(S.mode==='void'){dog.style.transition='';dog.style.opacity=1;S.dogUp=true}}
 book.onthud=()=>wrap.animate([{transform:'translateY(0)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:190});
 
@@ -594,7 +621,7 @@ async function escher(dir){
   stage.insertBefore(ov,$('#full'));const q=s=>ov.querySelector(s),leaf=q('.fleaf'),fsh=q('.front .lshade'),bsh=q('.back .lshade'),fcr=q('.front .crease'),bcr=q('.back .crease'),dimE=q('.fdim'),ush=q('.fush');
   /* only light angle shading: the turning half never goes blank or dark */
   await rafRun(W.fold,t=>{const e=easeFold(t),phi=180*e,sn=Math.sin(phi*Math.PI/180);
-   leaf.style.transform=`rotateY(${phi.toFixed(3)}deg)`;
+   leaf.style.transform=`rotateY(${phi.toFixed(3)}deg)`;FV(leaf,phi);
    fsh.style.opacity=(.3*Math.pow(clamp(phi/90,0,1),1.3)).toFixed(4);fcr.style.opacity=(phi<90?.8*sn:0).toFixed(4);
    bsh.style.opacity=(.22*clamp((180-phi)/90,0,1)).toFixed(4);bcr.style.opacity=(phi>90?.8*sn:0).toFixed(4);
    ush.style.opacity=(.12*clamp((180-phi)/150,0,1)).toFixed(4);dimE.style.opacity=(.18*clamp((phi-50)/110,0,1)).toFixed(4)},g);
@@ -685,10 +712,10 @@ const pressSync=()=>pressFrame(0);
 
 /* ---------- pointer and keys ---------- */
 let bgl=null;
-function bgPrep(dir){bgl=document.createElement('div');bgl.className='bgleaf';bgl.innerHTML='<div class="bf"></div><div class="bf bb"></div>';zoom.insertBefore(bgl,wrap);bgl.style.transform=`rotateY(${dir>0?0:-180}deg)`}
-function bgSet(a){if(bgl)bgl.style.transform=`rotateY(${a}deg)`}
+function bgPrep(dir){bgl=document.createElement('div');bgl.className='bgleaf';bgl.innerHTML='<div class="bf"></div><div class="bf bb"></div>';zoom.insertBefore(bgl,wrap);bgl.style.transform=`rotateY(${dir>0?0:-180}deg)`;FV(bgl,dir>0?0:-180);bgl._base=dir>0?0:-180;bgl.style.visibility='hidden';if(FACEV){bgl.style.setProperty('--fv','hidden');bgl.style.setProperty('--bv','hidden')}}
+function bgSet(a){if(bgl){bgl.style.transform=`rotateY(${a}deg)`;FV(bgl,a);if(Math.abs(a-bgl._base)>.5)bgl.style.visibility=''}}
 function bgEnd(a,commit,dir){if(!bgl)return;const el=bgl;bgl=null;const to=dir>0?(commit?-180:0):(commit?0:-180);
- el.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${to}deg)`}],{duration:340,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished.then(()=>el.remove(),()=>{})}
+ el.animate(rotKF(a,to,x=>`rotateY(${x}deg)`),{duration:340,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished.then(()=>el.remove(),()=>{})}
 let fl=null;
 function enterAfter(){hardReset();Object.assign(S,{mode:'after',round:0,coverR:0,shrink:0});wrap.style.visibility='';book.state='open';book.s=1;C.H=1;size();book.render()}
 /* after: holding slowly shrinks the full-screen book back toward the desk, letting go lets it grow back */
@@ -707,9 +734,9 @@ async function afterExit(dur){if(S.mode!=='after'||C.exiting)return;
  C.exiting=false;if(g!==book.gen)return;book.busy=false;
  await book.riffle(-1,0,{close:true});C.H=0;readout()}
 function fullPrep(){if(fl)return;enterAfter();fl=document.createElement('div');fl.className='fullleaf';
- fl.innerHTML='<div class="face front"><div class="vface"></div></div><div class="face back"><div class="vface vb"></div></div>';full.appendChild(fl)}
+ fl.innerHTML='<div class="face front"><div class="vface"></div></div><div class="face back"><div class="vface vb"></div></div>';FV(fl,0);full.appendChild(fl)}
 function fullEnd(a){const el=fl;fl=null;if(!el)return;const commit=a<-55;
- el.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${commit?-180:0}deg)`}],{duration:commit?750:320,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished.then(()=>{el.remove();
+ el.animate(rotKF(a,commit?-180:0,x=>`rotateY(${x}deg)`),{duration:commit?750:320,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished.then(()=>{el.remove();
   if(!commit){S.mode='void';wrap.style.visibility='hidden';dog.style.opacity=1;S.dogUp=true;size();look()}
   readout()},()=>{})}
 const lift=a=>Math.sin(Math.abs(a)*Math.PI/180)*G.pw*.12,tilt=a=>`translateZ(${lift(a).toFixed(1)}px) rotateY(${a}deg)`;
@@ -720,10 +747,10 @@ function startOver(id,g,dx){if(S.mode!=='book'||book.state==='open'||book.busy||
  $('#efore').style.left=from==='closed'?'100%':'0';$('#espine').style.left='50%';wrap.classList.add('over');
  book.busy=true;C.drag={kind:'over',id,x0:g.x,from,a:0};return true}
 async function overEnd(d){const commit=Math.abs(d.a)>90,to=commit?(d.from==='closed'?-180:180):0,gen=book.gen,fr=[];
- for(let k=0;k<=8;k++)fr.push({transform:tilt(d.a+(to-d.a)*k/8)});
+ fr.push(...rotKF(d.a,to,tilt,8));
  const a=wrap.animate(fr,{duration:Math.max(260,850*Math.abs(to-d.a)/180),easing:'cubic-bezier(.35,.1,.3,1)',fill:'forwards'});
  try{await a.finished}catch(_){return}if(gen!==book.gen)return;
- wrap.style.transform='';a.cancel();backEl.innerHTML='';wrap.classList.remove('over');
+ wrap.style.transform='';a.cancel();FV(wrap,0);backEl.innerHTML='';wrap.classList.remove('over');
  if(commit){book.state=d.from==='closed'?'backclosed':'closed';book.s=book.state==='closed'?0:book.maxS}
  book.busy=false;book.render();if(grip())gripRise();readout()}
 function settle(){wrap.animate([{transform:'translateY(0)'},{transform:'translateY(7px)',offset:.35},{transform:'translateY(-2px)',offset:.7},{transform:'translateY(0)'}],{duration:340,easing:'ease-out'});
@@ -752,9 +779,9 @@ stage.addEventListener('pointerdown',e=>{if(e.button>0)return;if(C.cancelT[e.poi
 stage.addEventListener('pointermove',e=>{const d=C.drag;
  if(d&&d.id===e.pointerId){const dx=e.clientX-d.x0;
   if(d.kind==='page'){d.a=d.dir>0?clamp(dx/(d.pw*1.5)*180,-180,0):clamp(-180+dx/(d.pw*1.5)*180,-180,0);book.setAngle(d.leaf,d.a);bgSet(d.a)}
-  else if(d.kind==='over'){const a=dx/(G.pw*1.4)*180;d.a=d.from==='closed'?clamp(a,-180,0):clamp(a,0,180);wrap.style.transform=tilt(d.a)}
+  else if(d.kind==='over'){const a=dx/(G.pw*1.4)*180;d.a=d.from==='closed'?clamp(a,-180,0):clamp(a,0,180);wrap.style.transform=tilt(d.a);FV(wrap,d.a)}
   else if(d.kind==='push'){d.dx=Math.max(0,dx);wrap.style.transform=`translateX(${d.dx*.85}px) rotateZ(${(d.dx*.002).toFixed(2)}deg)`}
-  else if(d.kind==='full'){d.a=clamp(dx/stage.clientWidth*240,-180,0);if(fl)fl.style.transform=`rotateY(${d.a}deg)`}
+  else if(d.kind==='full'){d.a=clamp(dx/stage.clientWidth*240,-180,0);if(fl){fl.style.transform=`rotateY(${d.a}deg)`;FV(fl,d.a)}}
   return}
  const p=C.pend;if(p&&p.id===e.pointerId){if(Math.abs(e.clientX-p.g.x)<10)return;clearTimeout(p.t);C.pend=null;if(!startOver(e.pointerId,p.g,e.clientX-p.g.x))C.grips.set(e.pointerId,p.g);sync();return}
  const g=C.grips.get(e.pointerId);if(!g||C.drag||Math.abs(e.clientX-g.x)<10)return;
@@ -814,7 +841,7 @@ function readout(){if(!dr.classList.contains('open'))return;const thr=SUN[S.roun
  document.querySelectorAll('.stg').forEach((el,i)=>el.classList.toggle('on',i===cur))}
 function hardReset(){clearTimeout(C.flickT);clearTimeout(C.graceT);clearTimeout(C.dogT);C.flickT=C.graceT=0;book.gen++;
  bookEl.querySelectorAll('.leaf').forEach(l=>l.remove());book.cur=null;book.busy=false;
- [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';wrap.classList.remove('over');Z.s=1;Z.tx=Z.ty=0;zoom.style.transform='';zoom.style.transformOrigin='';backEl.innerHTML='';
+ [wrap,zoom,dip].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));wrap.style.visibility='';wrap.style.transform='';FV(wrap,0);wrap.classList.remove('over');Z.s=1;Z.tx=Z.ty=0;zoom.style.transform='';zoom.style.transformOrigin='';backEl.innerHTML='';
  document.querySelectorAll('.bgleaf,.fullleaf').forEach(x=>x.remove());bgl=null;fl=null;wrap.style.opacity='';book.L.style.transform='';book.L.style.opacity='';book.R.style.opacity='';book.L.style.filter='';book.R.style.filter='';['efore','espine'].forEach(x=>$('#'+x).style.opacity='');
  dog.style.transition='none';dog.style.opacity=0;if(C.pend)clearTimeout(C.pend.t);Pz.amt=0;Pz.held=false;Pz.key='';PZ.forEach(P=>P.el.classList.remove('on'));
  ['--off','--fs'].forEach(p=>stage.style.removeProperty(p));deskEl.style.opacity='';S.black=false;document.querySelectorAll('#zoom > .desk, #zoom > .alive').forEach(e=>{e.style.transition='';e.style.opacity=''});
